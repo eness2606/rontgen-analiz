@@ -1,5 +1,5 @@
 {
-  "_help": "Her model icin ayarlar. 'classes' modelin cikis sirasidir (ekibin tahmin.py dosyasindaki SINIFLAR: COVID-19, Normal, Pneumonia, Tuberculosis). On isleme egitimdeki test donusumuyle ayni: Grayscale(3) -> Resize((224,224)) -> ToTensor -> Normalize(ImageNet). Ayrintilar: backend/README.md.",
+  "_help": "Her model icin ayarlar. 'classes' modelin cikis sirasidir (ekibin tahmin.py dosyasindaki SINIFLAR: COVID-19, Normal, Pneumonia, Tuberculosis). On isleme: Grayscale(3) -> Resize((256,256)) (veri setinin goruntu boyutu, pre_resize) -> Resize((224,224)) -> ToTensor -> Normalize(ImageNet). Ayrintilar: backend/README.md.",
   "default": "resnet50",
   "models": {
     "resnet50": {
@@ -25,7 +25,8 @@
         0.225
       ],
       "target_layer": "layer4",
-      "grayscale": true
+      "grayscale": true,
+      "pre_resize": 256
     },
     "densenet121": {
       "label": "DenseNet121",
@@ -50,7 +51,8 @@
         0.225
       ],
       "target_layer": "features",
-      "grayscale": true
+      "grayscale": true,
+      "pre_resize": 256
     }
   }
 }

@@ -72,7 +72,8 @@ Ekibin `model_paketi.zip` dosyasındaki modeller (`state_dict`, güvenli `weight
   "mean": [0.485, 0.456, 0.406],
   "std": [0.229, 0.224, 0.225],
   "target_layer": "layer4",
-  "grayscale": true
+  "grayscale": true,
+  "pre_resize": 256
 }
 ```
 
@@ -81,9 +82,10 @@ Ekibin `model_paketi.zip` dosyasındaki modeller (`state_dict`, güvenli `weight
 - `mean` / `std`: eğitimdeki `transforms.Normalize` değerleri. Normalize kullanmadıysanız `[0,0,0]` ve `[1,1,1]` yazın.
 - `target_layer`: Grad-CAM katmanı. Varsayılanlar (`layer4`, `features`) torchvision modelleri için doğrudur.
 - `grayscale`: eğitimde `transforms.Grayscale(3)` kullanıldıysa `true` (ekibin modelleri için öyle).
+- `pre_resize`: her yüklenen görüntü önce bu boyuta (256×256, veri setinin görüntü boyutu) getirilir, sonra `input_size`'a. Telefon fotoğrafı ya da büyük tarama da modele eğitim verisiyle aynı biçimde ulaşır. Kapatmak için `null` yazın.
 - `version`: sonuç ekranında görünen sürüm adı (ör. `resnet50-epoch20`).
 
-Ön işleme, eğitimdeki test dönüşümünün aynısıdır (`tests/test_preprocess.py` bunu doğrular): `Grayscale(3)` → **kırpmadan** `Resize((224, 224))` → `ToTensor` → `Normalize`. Kırpma olmadığı için ısı haritası yüklenen görüntünün tamamıyla hizalanır. Yeni bir model `Resize(256) + CenterCrop(224)` ile eğitilirse `app/inference.py` → `to_tensor` fonksiyonunu ona göre değiştirin.
+Ön işleme (`tests/test_preprocess.py` bunu doğrular): `Grayscale(3)` → `Resize((256, 256))` → **kırpmadan** `Resize((224, 224))` → `ToTensor` → `Normalize`. 256×256'lık veri seti görüntülerinde ilk adım hiçbir şey değiştirmez, yani sonuçlar eğitimdeki test dönüşümüyle aynıdır. Kırpma olmadığı için ısı haritası yüklenen görüntünün tamamıyla hizalanır. Yeni bir model `Resize(256) + CenterCrop(224)` ile eğitilirse `app/inference.py` → `to_tensor` fonksiyonunu ona göre değiştirin.
 
 ## API
 

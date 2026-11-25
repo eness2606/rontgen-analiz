@@ -23,6 +23,9 @@ class ModelConfig:
     target_layer: str
     # Convert to greyscale (then 3 channels) before resizing, as transforms.Grayscale(3) does in training.
     grayscale: bool = True
+    # Bring every upload to the dataset's image size first (the team trained on 256x256 images),
+    # so phone photos and large scans look like training data before the model input resize.
+    pre_resize: int | None = None
 
 
 @dataclass(frozen=True)
@@ -53,6 +56,7 @@ def load_config(path: str | Path) -> AppConfig:
             std=tuple(m.get("std", (0.229, 0.224, 0.225))),
             target_layer=m["target_layer"],
             grayscale=bool(m.get("grayscale", True)),
+            pre_resize=int(m["pre_resize"]) if m.get("pre_resize") else None,
         )
     default = raw.get("default") or next(iter(models))
     if default not in models:

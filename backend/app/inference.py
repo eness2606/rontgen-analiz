@@ -29,11 +29,14 @@ def open_xray(data: bytes) -> Image.Image:
 
 
 def to_tensor(img: Image.Image, cfg: ModelConfig) -> torch.Tensor:
-    """The training test transform, step for step: [Grayscale(3)] → Resize((s, s)) → ToTensor → Normalize.
+    """The training test transform, step for step:
+    [Grayscale(3)] → [Resize((pre, pre)), the dataset size] → Resize((s, s)) → ToTensor → Normalize.
 
     A plain resize with no centre crop, so the heatmap also lines up with the whole uploaded image.
     """
     steps = [transforms.Grayscale(num_output_channels=3)] if cfg.grayscale else []
+    if cfg.pre_resize:
+        steps.append(transforms.Resize((cfg.pre_resize, cfg.pre_resize)))
     steps += [
         transforms.Resize((cfg.input_size, cfg.input_size)),
         transforms.ToTensor(),
