@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 import { motion } from 'motion/react';
+import { Search } from 'lucide-react';
 import { Lightbox } from './Lightbox';
 import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 
@@ -63,5 +64,21 @@ export function HeatmapViewer({ imageUrl, heatmap }: { imageUrl: string; heatmap
     <p className="text-sm text-muted">Bu model ısı haritası üretmedi.</p>
   );
 
-  return <Lightbox src={imageUrl} alt="Yüklenen röntgen" overlay={overlay} footer={footer} />;
+  return (
+    <Lightbox
+      src={imageUrl}
+      alt="Yüklenen röntgen"
+      overlay={overlay}
+      loupe
+      footer={
+        <>
+          {footer}
+          <p className="mt-2 flex items-center gap-1.5 text-xs text-muted [@media(hover:none)]:hidden">
+            <Search aria-hidden className="size-3.5" />
+            Ayrıntıya bakmak için fareyle görüntünün üzerinde gezinin.
+          </p>
+        </>
+      }
+    />
+  );
 }

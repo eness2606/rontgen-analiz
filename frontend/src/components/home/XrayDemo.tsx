@@ -7,26 +7,22 @@ import { SAMPLE_XRAYS, type SampleXray } from '@/content/xrays';
 import { CLASS_META } from '@/lib/classes';
 import { formatPercent } from '@/lib/format';
 import { HeatSpots } from '@/components/xray/HeatSpots';
+import { Loupe } from '@/components/xray/Loupe';
 import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 
 const SCAN_S = 2.4;
 const HOLD_MS = 2600;
-const LOUPE = 150; // px
-const ZOOM = 2.2;
-
-type Loupe = { x: number; y: number; w: number; h: number };
 
 /**
  * The hero's live demo: a real radiograph is scanned top to bottom, the heatmap
  * develops behind the scan line, the result tag lands, then the next film.
- * Hovering the film shows a radiologist's loupe.
+ * Hovering the film shows a radiologist's loupe (components/xray/Loupe).
  */
 export function XrayDemo() {
   const reduce = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
   const [scanning, setScanning] = useState(true);
   const [playing, setPlaying] = useState(true);
-  const [loupe, setLoupe] = useState<Loupe | null>(null);
 
   const sample = SAMPLE_XRAYS[index];
   const meta = CLASS_META[sample.key];
@@ -53,15 +49,11 @@ export function XrayDemo() {
       <div aria-hidden className="absolute -inset-10 rounded-[3rem] bg-accent/10 blur-3xl" />
 
       <figure className="relative overflow-hidden rounded-[1.75rem] border border-border bg-black p-3 shadow-2xl shadow-black/60">
-        <div
-          className="relative cursor-crosshair overflow-hidden rounded-[1.1rem] bg-black"
+        <Loupe
+          src={sample.src}
+          natural={{ w: sample.width, h: sample.height }}
+          className="overflow-hidden rounded-[1.1rem] bg-black"
           style={{ aspectRatio: '4 / 5' }}
-          onPointerMove={(e) => {
-            if (e.pointerType !== 'mouse') return;
-            const r = e.currentTarget.getBoundingClientRect();
-            setLoupe({ x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height });
-          }}
-          onPointerLeave={() => setLoupe(null)}
         >
           <AnimatePresence initial={false}>
             <motion.div
@@ -79,23 +71,7 @@ export function XrayDemo() {
           <span aria-hidden className="absolute top-3 left-4 font-display text-2xl text-fg/70">
             R
           </span>
-
-          {loupe && (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute rounded-full border-2 border-accent/80 bg-black bg-no-repeat shadow-[0_0_0_6px_rgb(10_15_26/0.55),0_12px_40px_rgb(0_0_0/0.6)]"
-              style={{
-                width: LOUPE,
-                height: LOUPE,
-                left: loupe.x - LOUPE / 2,
-                top: loupe.y - LOUPE / 2,
-                backgroundImage: `url(${sample.src})`,
-                filter: 'contrast(1.35) brightness(1.08)',
-                ...loupeBackground(sample, loupe),
-              }}
-            />
-          )}
-        </div>
+        </Loupe>
 
         <figcaption className="flex min-h-14 items-center justify-between gap-3 px-2 pt-3">
           <AnimatePresence mode="wait" initial={false}>
@@ -169,17 +145,4 @@ function Film({ sample, scanning }: { sample: SampleXray; scanning: boolean }) {
       )}
     </div>
   );
-}
-
-/** Positions the zoomed film inside the loupe so the point under the cursor sits in its centre. */
-function loupeBackground(sample: { width: number; height: number }, l: Loupe): React.CSSProperties {
-  const scale = Math.min(l.w / sample.width, l.h / sample.height);
-  const w = sample.width * scale;
-  const h = sample.height * scale;
-  const ox = (l.w - w) / 2;
-  const oy = (l.h - h) / 2;
-  return {
-    backgroundSize: `${w * ZOOM}px ${h * ZOOM}px`,
-    backgroundPosition: `${-((l.x - ox) * ZOOM - LOUPE / 2)}px ${-((l.y - oy) * ZOOM - LOUPE / 2)}px`,
-  };
 }
