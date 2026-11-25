@@ -9,6 +9,8 @@ export interface PredictResponse {
   heatmap: string | null;
   model_version: string;
   processing_ms: number;
+  /** Which model answered (e.g. 'resnet50'); null when the backend does not say. */
+  model: string | null;
 }
 
 export interface PredictError {

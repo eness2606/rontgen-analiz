@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Shuffle } from 'lucide-react';
 import { CLASS_META } from '@/lib/classes';
 import { formatSeconds } from '@/lib/format';
 import type { PredictResponse } from '@/lib/types';
@@ -18,7 +18,20 @@ const enter = (delay: number) => ({
   transition: { duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] as const },
 });
 
-export function ResultView({ previewUrl, result, onReset }: { previewUrl: string; result: PredictResponse; onReset: () => void }) {
+export function ResultView({
+  previewUrl,
+  result,
+  modelLabel,
+  other,
+  onReset,
+}: {
+  previewUrl: string;
+  result: PredictResponse;
+  modelLabel: string;
+  /** The other model, to read the same X-ray again. */
+  other?: { label: string; onRun: () => void };
+  onReset: () => void;
+}) {
   const meta = CLASS_META[result.prediction];
   const demo = result.model_version.startsWith('mock-');
   const headingRef = useFocusOnMount<HTMLHeadingElement>(true);
@@ -39,7 +52,9 @@ export function ResultView({ previewUrl, result, onReset }: { previewUrl: string
 
         <motion.section {...enter(0.1)} aria-labelledby="sonuc-baslik" className="flex flex-col rounded-2xl border border-border bg-surface p-6">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-muted">Modelin tahmini</p>
+            <p className="text-sm text-muted">
+              <span className="font-medium text-fg">{modelLabel}</span> modelinin tahmini
+            </p>
             {demo && (
               <span className="rounded-full border border-c-pneumonia/40 bg-c-pneumonia/10 px-2.5 py-0.5 text-xs text-c-pneumonia" title="Gerçek model henüz bağlı değil; sonuçlar örnek amaçlıdır.">
                 Demo modu
@@ -66,8 +81,18 @@ export function ResultView({ previewUrl, result, onReset }: { previewUrl: string
             <ProbabilityBars probabilities={result.probabilities} winner={result.prediction} />
           </div>
 
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
-            <p className="text-xs text-muted">{metaLine}</p>
+          <p className="mt-auto pt-6 text-xs text-muted">{metaLine}</p>
+          <div className="flex flex-wrap items-center gap-3 pt-3">
+            {other && (
+              <button
+                type="button"
+                onClick={other.onRun}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm transition-[border-color,transform] duration-200 hover:-translate-y-px hover:border-accent/60 active:scale-[0.97]"
+              >
+                <Shuffle aria-hidden className="size-4 text-accent" />
+                {other.label} ile yorumla
+              </button>
+            )}
             <button
               type="button"
               onClick={onReset}

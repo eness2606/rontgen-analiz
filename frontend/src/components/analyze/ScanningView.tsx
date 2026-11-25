@@ -6,14 +6,27 @@ import { Check, LoaderCircle } from 'lucide-react';
 import { Lightbox } from './Lightbox';
 import { useFocusOnMount } from './useFocusOnMount';
 
-const STEPS = ['Görüntü işleniyor', 'Model çalışıyor', 'Isı haritası oluşturuluyor'];
 
-export function ScanningView({ previewUrl, fileName, onCancel }: { previewUrl: string; fileName: string; onCancel: () => void }) {
+
+const LAST_STEP = 2;
+
+export function ScanningView({
+  previewUrl,
+  fileName,
+  modelLabel,
+  onCancel,
+}: {
+  previewUrl: string;
+  fileName: string;
+  modelLabel: string;
+  onCancel: () => void;
+}) {
+  const STEPS = ['Görüntü işleniyor', `${modelLabel} çalışıyor`, 'Isı haritası oluşturuluyor'];
   const [step, setStep] = useState(0);
   const headingRef = useFocusOnMount<HTMLHeadingElement>(true);
 
   useEffect(() => {
-    const id = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 700);
+    const id = setInterval(() => setStep((s) => Math.min(s + 1, LAST_STEP)), 700);
     return () => clearInterval(id);
   }, []);
 

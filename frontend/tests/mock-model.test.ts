@@ -22,7 +22,8 @@ test('probabilities sum to 1 and winner is within 0.70–0.97', () => {
     expect(r.confidence).toBeGreaterThanOrEqual(0.7);
     expect(r.confidence).toBeLessThanOrEqual(0.97);
     for (const k of CLASS_KEYS) if (k !== r.prediction) expect(r.probabilities[k]).toBeLessThan(r.confidence);
-    expect(r.model_version).toBe('mock-0.1');
+    expect(r.model_version).toBe('mock-resnet50');
+    expect(r.model).toBe('resnet50');
     expect(r.heatmap).toMatch(/^data:image\/svg\+xml;base64,/);
   }
 });
@@ -37,4 +38,13 @@ test('heatmap is a transparent 512x512 SVG with hotspots', () => {
   expect(svg).toContain('viewBox="0 0 512 512"');
   expect(svg).toContain('radialGradient');
   expect(svg).not.toMatch(/<rect[^>]*fill="(#000|black)"/);
+});
+
+test('each model gives its own deterministic answer for the same image', () => {
+  const a = mockPredict(png(7), 'resnet50');
+  const b = mockPredict(png(7), 'densenet121');
+  expect(b.model).toBe('densenet121');
+  expect(b.model_version).toBe('mock-densenet121');
+  expect(a.probabilities).not.toEqual(b.probabilities);
+  expect(mockPredict(png(7), 'densenet121')).toEqual(b);
 });

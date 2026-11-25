@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 const PIPELINE = [
   { icon: Globe, title: 'Web sitesi', text: 'Görüntüyü alır, sonucu ve ısı haritasını gösterir.', tech: 'Next.js, TypeScript' },
-  { icon: Server, title: 'API', text: 'Görüntüyü /predict adresine iletir, cevabı siteye döner.', tech: 'Ekip tarafından eklenecek' },
-  { icon: Brain, title: 'Model', text: 'Röntgeni dört sınıfa ayırır, ısı haritası üretir.', tech: 'Ekip tarafından eklenecek' },
+  { icon: Server, title: 'API', text: 'Görüntüyü seçilen modele verir, sonucu ve ısı haritasını siteye döner.', tech: 'Python, FastAPI' },
+  { icon: Brain, title: 'Model', text: 'Röntgeni dört sınıfa ayırır; Grad-CAM ile ısı haritası üretir.', tech: 'PyTorch: ResNet50 ve DenseNet121' },
 ];
 
 export default function AboutPage() {

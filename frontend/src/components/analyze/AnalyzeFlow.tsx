@@ -6,6 +6,8 @@ import { CircleAlert } from 'lucide-react';
 import { useLenis } from 'lenis/react';
 import { isRetryable, predict } from '@/lib/predict-client';
 import type { PredictResponse } from '@/lib/types';
+import { DEMO_MODEL_LIST, type ModelInfo, type ModelList } from '@/lib/models';
+import { ModelPicker } from './ModelPicker';
 import { Dropzone } from './Dropzone';
 import { SamplePicker } from './SamplePicker';
 import { ResultView } from './ResultView';
@@ -14,9 +16,9 @@ import { useFocusOnMount } from './useFocusOnMount';
 
 type State =
   | { phase: 'idle' }
-  | { phase: 'scanning'; file: File; previewUrl: string }
-  | { phase: 'result'; file: File; previewUrl: string; result: PredictResponse }
-  | { phase: 'error'; file: File; previewUrl: string; message: string; retryable: boolean };
+  | { phase: 'scanning'; file: File; previewUrl: string; model: string }
+  | { phase: 'result'; file: File; previewUrl: string; model: string; result: PredictResponse }
+  | { phase: 'error'; file: File; previewUrl: string; model: string; message: string; retryable: boolean };
 
 const MIN_SCAN_MS = 1200;
 
@@ -27,32 +29,51 @@ export function AnalyzeFlow() {
   const abortRef = useRef<AbortController | null>(null);
   const urlRef = useRef<string | null>(null);
   const lenis = useLenis();
+  const [modelList, setModelList] = useState<ModelList>(DEMO_MODEL_LIST);
+  const [model, setModel] = useState<string>(DEMO_MODEL_LIST.default);
+
+  // Which models the backend has loaded (falls back to the demo list).
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/models')
+      .then((r) => r.json())
+      .then((list: ModelList) => {
+        if (!alive || !Array.isArray(list?.models) || list.models.length === 0) return;
+        setModelList(list);
+        setModel((cur) => (list.models.some((m) => m.id === cur) ? cur : list.default));
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const releaseUrl = () => {
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     urlRef.current = null;
   };
 
-  const run = useCallback(async (file: File, previewUrl: string) => {
+  const run = useCallback(async (file: File, previewUrl: string, model: string) => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     setInteracted(true);
-    setState({ phase: 'scanning', file, previewUrl });
+    setState({ phase: 'scanning', file, previewUrl, model });
 
     const started = performance.now();
     try {
-      const result = await predict(file, controller.signal);
+      const result = await predict(file, controller.signal, model);
       const wait = MIN_SCAN_MS - (performance.now() - started);
       if (wait > 0) await new Promise((r) => setTimeout(r, wait));
       if (controller.signal.aborted) return;
-      setState({ phase: 'result', file, previewUrl, result });
+      setState({ phase: 'result', file, previewUrl, model, result });
     } catch (e) {
       if (controller.signal.aborted) return;
       setState({
         phase: 'error',
         file,
         previewUrl,
+        model,
         message: e instanceof Error ? e.message : 'Analiz sırasında bir hata oluştu.',
         retryable: isRetryable(e),
       });
@@ -63,8 +84,20 @@ export function AnalyzeFlow() {
     releaseUrl();
     const url = URL.createObjectURL(file);
     urlRef.current = url;
-    void run(file, url);
+    void run(file, url, model);
   };
+
+  // Read the same X-ray again with the other model.
+  const rerunWithOther = () => {
+    if (state.phase !== 'result') return;
+    const o = otherModel(state.model);
+    if (!o) return;
+    setModel(o.id);
+    void run(state.file, state.previewUrl, o.id);
+  };
+
+  const labelOf = (id: string) => modelList.models.find((m) => m.id === id)?.label ?? id;
+  const otherModel = (id: string): ModelInfo | undefined => modelList.models.find((m) => m.id !== id);
 
   const reset = () => {
     abortRef.current?.abort();
@@ -108,13 +141,28 @@ export function AnalyzeFlow() {
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
       >
-        {state.phase === 'idle' && <IdleView onFile={start} autoFocus={interacted} />}
-        {state.phase === 'scanning' && <ScanningView previewUrl={state.previewUrl} fileName={state.file.name} onCancel={reset} />}
-        {state.phase === 'result' && <ResultView previewUrl={state.previewUrl} result={state.result} onReset={reset} />}
+        {state.phase === 'idle' && (
+          <>
+            <ModelPicker models={modelList.models} value={model} onChange={setModel} />
+            <IdleView onFile={start} autoFocus={interacted} />
+          </>
+        )}
+        {state.phase === 'scanning' && (
+          <ScanningView previewUrl={state.previewUrl} fileName={state.file.name} modelLabel={labelOf(state.model)} onCancel={reset} />
+        )}
+        {state.phase === 'result' && (
+          <ResultView
+            previewUrl={state.previewUrl}
+            result={state.result}
+            modelLabel={labelOf(state.result.model ?? state.model)}
+            onReset={reset}
+            other={otherModel(state.model) ? { label: otherModel(state.model)!.label, onRun: rerunWithOther } : undefined}
+          />
+        )}
         {state.phase === 'error' && (
           <ErrorView
             message={state.message}
-            onRetry={state.retryable ? () => void run(state.file, state.previewUrl) : undefined}
+            onRetry={state.retryable ? () => void run(state.file, state.previewUrl, state.model) : undefined}
             onReset={reset}
           />
         )}

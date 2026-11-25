@@ -1,0 +1,28 @@
+{
+  "_help": "Her model icin ayarlar. 'classes' modelin cikis sirasidir: egitimde torchvision ImageFolder kullandiysaniz klasor adlarinin ALFABETIK sirasidir. Yanlis sira = yanlis sonuc! Ayrintilar icin backend/README.md.",
+  "default": "resnet50",
+  "models": {
+    "resnet50": {
+      "label": "ResNet50",
+      "arch": "resnet50",
+      "weights": "weights/resnet50.pth",
+      "version": "resnet50-v1",
+      "classes": ["covid19", "normal", "pneumonia", "tuberculosis"],
+      "input_size": 224,
+      "mean": [0.485, 0.456, 0.406],
+      "std": [0.229, 0.224, 0.225],
+      "target_layer": "layer4"
+    },
+    "densenet121": {
+      "label": "DenseNet121",
+      "arch": "densenet121",
+      "weights": "weights/densenet121.pth",
+      "version": "densenet121-v1",
+      "classes": ["covid19", "normal", "pneumonia", "tuberculosis"],
+      "input_size": 224,
+      "mean": [0.485, 0.456, 0.406],
+      "std": [0.229, 0.224, 0.225],
+      "target_layer": "features"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { CLASS_KEYS, type ClassKey } from './classes';
 import type { PredictResponse } from './types';
+import { DEFAULT_MODEL } from './models';
 
 /** FNV-1a 32-bit hash. */
 export function hashBytes(bytes: Uint8Array): number {
@@ -43,9 +44,9 @@ export function buildMockHeatmap(seed: number): string {
   return `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
 }
 
-/** Fake model: same image bytes always give the same result. */
-export function mockPredict(bytes: Uint8Array): PredictResponse {
-  const seed = hashBytes(bytes);
+/** Fake model: the same image and model always give the same result; each model answers differently. */
+export function mockPredict(bytes: Uint8Array, model: string = DEFAULT_MODEL): PredictResponse {
+  const seed = (hashBytes(bytes) ^ hashBytes(new TextEncoder().encode(model))) >>> 0;
   const r = rng(seed);
   const prediction: ClassKey = CLASS_KEYS[seed % CLASS_KEYS.length];
   const confidence = round4(0.7 + r() * 0.27);
@@ -68,7 +69,8 @@ export function mockPredict(bytes: Uint8Array): PredictResponse {
     confidence,
     probabilities,
     heatmap: buildMockHeatmap(seed),
-    model_version: 'mock-0.1',
+    model_version: `mock-${model}`,
+    model,
     processing_ms: 900 + (seed % 1100),
   };
 }

@@ -9,7 +9,7 @@ Ders projesi. Kullanıcı bir göğüs röntgeni yükler; model **Normal, Zatür
 | Klasör | İçerik | Sorumlu |
 |---|---|---|
 | `frontend/` | Next.js sitesi | Site ekibi |
-| `backend/` | Model + API (henüz yok) | Model ekibi |
+| `backend/` | FastAPI + PyTorch: ResNet50 ve DenseNet121, Grad-CAM ısı haritası ([backend/README.md](backend/README.md)) | Model ekibi |
 | `docs/superpowers/` | Tasarım belgesi ve uygulama planı | — |
 
 ## Siteyi çalıştırma
@@ -32,11 +32,22 @@ npm run build
 
 Backend yokken site **demo modunda** çalışır: sahte bir model, aynı görüntüye her zaman aynı sonucu verir ve sonuç ekranında "Demo modu" etiketi görünür.
 
-## Backend ekibi için: API sözleşmesi
+## Backend'i çalıştırma
 
-Site, görüntüyü kendi `/api/predict` adresine gönderir. `BACKEND_URL` tanımlıysa bu istek olduğu gibi **`BACKEND_URL/predict`** adresine iletilir. Yani backend'in tek yapması gereken şu uç noktayı sağlamak:
+```bash
+cd backend
+python -m venv .venv && .venv\Scriptsctivate      # macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
+uvicorn app.main:app --port 8000
+```
 
-**`POST /predict`** — `multipart/form-data`, alan adı **`file`** (PNG / JPG / WEBP, en fazla 10 MB)
+Model dosyalarını `backend/weights/resnet50.pth` ve `backend/weights/densenet121.pth` olarak koyun ve `backend/models.json` içindeki sınıf sırasını kontrol edin. Ayrıntılar: [backend/README.md](backend/README.md).
+
+## API sözleşmesi
+
+Site, görüntüyü kendi `/api/predict` adresine gönderir. `BACKEND_URL` tanımlıysa bu istek olduğu gibi **`BACKEND_URL/predict`** adresine iletilir. Model listesi de aynı şekilde `BACKEND_URL/models` adresinden alınır. Backend'in sağlaması gerekenler:
+
+**`POST /predict`** — `multipart/form-data`: **`file`** (PNG / JPG / WEBP, en fazla 10 MB) ve **`model`** (`resnet50` ya da `densenet121`; kullanıcının analiz sayfasında seçtiği model)
 
 Başarılı cevap (200):
 
@@ -52,6 +63,7 @@ Başarılı cevap (200):
   },
   "heatmap": "data:image/png;base64,....",
   "model_version": "resnet50-v1",
+  "model": "resnet50",
   "processing_ms": 840
 }
 ```
@@ -59,30 +71,12 @@ Başarılı cevap (200):
 - Sınıf anahtarları sabittir: `normal`, `pneumonia`, `tuberculosis`, `covid19`.
 - `confidence` ve olasılıklar 0 ile 1 arasında sayılardır; `confidence` = kazanan sınıfın olasılığı.
 - `heatmap` isteğe bağlıdır (`null` olabilir). Doluysa **orijinal görüntüyle aynı en-boy oranında** bir görsel olmalı (ör. Grad-CAM). Site bunu röntgenin üzerine bindirir; şeffaf veya siyah zeminli olması en iyisidir. Bir URL, `data:` URL ya da başında `data:` olmayan düz base64 metni olabilir (düz base64 PNG kabul edilir).
-- `model_version` ve `processing_ms` bilgi amaçlıdır; gönderilmezse site çalışmaya devam eder.
+- `model_version`, `model` ve `processing_ms` bilgi amaçlıdır; gönderilmezse site çalışmaya devam eder.
+- **`GET /models`** hangi modellerin sunulduğunu bildirir: `{ "default": "resnet50", "models": [{ "id": "resnet50", "label": "ResNet50", "ready": true }, ...] }`. Site model seçiciyi bundan kurar; `ready: false` olan model "demo" etiketiyle görünür.
 - Hata durumunda 4xx/5xx kodu ve `{ "error": "Türkçe hata mesajı" }` dönün; site mesajı kullanıcıya aynen gösterir. FastAPI'nin `HTTPException` ile ürettiği `{ "detail": "..." }` da çalışır. 4xx hatalarda site "Tekrar dene" göstermez, 5xx ve bağlantı hatalarında gösterir.
 - Backend 60 saniyede cevap vermezse veya ulaşılamazsa site "Model sunucusuna ulaşılamadı." der.
 
-FastAPI ile en basit iskelet:
-
-```python
-from fastapi import FastAPI, UploadFile
-
-app = FastAPI()
-
-@app.post("/predict")
-async def predict(file: UploadFile):
-    image_bytes = await file.read()
-    # ... modeli çalıştır ...
-    return {
-        "prediction": "normal",
-        "confidence": 0.91,
-        "probabilities": {"normal": 0.91, "pneumonia": 0.05, "tuberculosis": 0.02, "covid19": 0.02},
-        "heatmap": None,
-        "model_version": "v1",
-        "processing_ms": 120,
-    }
-```
+Bu sözleşmeyi uygulayan backend `backend/` klasöründe hazır.
 
 ## Siteyi gerçek backend'e bağlama
 

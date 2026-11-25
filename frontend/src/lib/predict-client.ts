@@ -55,6 +55,7 @@ export function parsePredictResponse(json: unknown): PredictResponse {
     heatmap: normaliseHeatmap(o.heatmap),
     model_version: typeof o.model_version === 'string' ? o.model_version : 'bilinmiyor',
     processing_ms: typeof o.processing_ms === 'number' ? o.processing_ms : 0,
+    model: typeof o.model === 'string' && o.model ? o.model : null,
   };
 }
 
@@ -68,10 +69,11 @@ function errorMessage(json: unknown): string {
 }
 
 /** Sends the image to /api/predict. AbortError is re-thrown untouched so callers can ignore it. */
-export async function predict(file: File, signal?: AbortSignal): Promise<PredictResponse> {
+export async function predict(file: File, signal?: AbortSignal, model?: string): Promise<PredictResponse> {
   const upload = await prepareUpload(file);
   const body = new FormData();
   body.append('file', upload, upload.name);
+  if (model) body.append('model', model);
 
   let res: Response;
   try {

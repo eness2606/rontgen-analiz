@@ -13,7 +13,7 @@ const valid = {
 afterEach(() => vi.unstubAllGlobals());
 
 test('parsePredictResponse returns a valid response unchanged', () => {
-  expect(parsePredictResponse(valid)).toEqual(valid);
+  expect(parsePredictResponse(valid)).toEqual({ ...valid, model: null });
 });
 
 test('missing or null heatmap becomes null', () => {
@@ -101,4 +101,17 @@ test('isRetryable: network and 5xx yes, 4xx no', () => {
   expect(isRetryable(new PredictError('x', 502))).toBe(true);
   expect(isRetryable(new PredictError('x', 415))).toBe(false);
   expect(isRetryable(new PredictError('x', 413))).toBe(false);
+});
+
+test('predict sends the chosen model and keeps it in the result', async () => {
+  const fetchMock = vi.fn(async () => Response.json({ ...valid, model: 'densenet121' }));
+  vi.stubGlobal('fetch', fetchMock);
+  const r = await predict(new File([new Uint8Array([1])], 'x.png', { type: 'image/png' }), undefined, 'densenet121');
+  const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+  expect((init.body as FormData).get('model')).toBe('densenet121');
+  expect(r.model).toBe('densenet121');
+});
+
+test('model is null when the backend does not say', () => {
+  expect(parsePredictResponse(valid).model).toBeNull();
 });

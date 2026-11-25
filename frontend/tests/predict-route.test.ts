@@ -52,7 +52,8 @@ test('200 mock response matches the contract', async () => {
   const body = await res.json();
   expect(CLASS_KEYS).toContain(body.prediction);
   expect(typeof body.heatmap).toBe('string');
-  expect(body.model_version).toBe('mock-0.1');
+  expect(body.model_version).toBe('mock-resnet50');
+  expect(body.model).toBe('resnet50');
   expect(typeof body.processing_ms).toBe('number');
 });
 
@@ -98,4 +99,31 @@ test('413 from Content-Length before buffering the body', async () => {
   const res = await POST(req);
   expect(res.status).toBe(413);
   expect(formData).not.toHaveBeenCalled();
+});
+
+function requestWithModel(file: File, model: string) {
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('model', model);
+  return new Request('http://localhost/api/predict', { method: 'POST', body: fd });
+}
+
+test('mock honours the chosen model', async () => {
+  const res = await POST(requestWithModel(new File([PNG], 'x.png', { type: 'image/png' }), 'densenet121'));
+  expect((await res.json()).model).toBe('densenet121');
+});
+
+test('unknown model is a 400 in mock mode', async () => {
+  const res = await POST(requestWithModel(new File([PNG], 'x.png', { type: 'image/png' }), 'vgg16'));
+  expect(res.status).toBe(400);
+  expect(await res.json()).toEqual({ error: 'Bilinmeyen model: vgg16' });
+});
+
+test('forwards the chosen model to the backend', async () => {
+  vi.stubEnv('BACKEND_URL', 'http://model.test');
+  const fetchMock = vi.fn(async () => Response.json({ ok: true }));
+  vi.stubGlobal('fetch', fetchMock);
+  await POST(requestWithModel(new File([PNG], 'x.png', { type: 'image/png' }), 'densenet121'));
+  const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+  expect((init.body as FormData).get('model')).toBe('densenet121');
 });
