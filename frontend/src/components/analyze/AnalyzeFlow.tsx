@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CircleAlert } from 'lucide-react';
+import { useLenis } from 'lenis/react';
 import { predict } from '@/lib/predict-client';
 import type { PredictResponse } from '@/lib/types';
 import { Dropzone } from './Dropzone';
@@ -21,6 +22,7 @@ export function AnalyzeFlow() {
   const [state, setState] = useState<State>({ phase: 'idle' });
   const abortRef = useRef<AbortController | null>(null);
   const urlRef = useRef<string | null>(null);
+  const lenis = useLenis();
 
   const releaseUrl = () => {
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
@@ -67,9 +69,12 @@ export function AnalyzeFlow() {
     [],
   );
 
+  // Lenis animates this, and jumps instantly when the user prefers reduced motion.
   useEffect(() => {
-    if (state.phase === 'result' || state.phase === 'error') window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [state.phase]);
+    if (state.phase !== 'result' && state.phase !== 'error') return;
+    if (lenis) lenis.scrollTo(0);
+    else window.scrollTo({ top: 0 });
+  }, [state.phase, lenis]);
 
   return (
     <AnimatePresence mode="wait">

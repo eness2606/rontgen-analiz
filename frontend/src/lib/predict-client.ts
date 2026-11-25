@@ -1,5 +1,7 @@
 import { CLASS_KEYS, isClassKey, type ClassKey } from './classes';
 import type { PredictResponse } from './types';
+import { ERR_SIZE } from './validate-file';
+import { prepareUpload } from './resize';
 
 const BAD_RESPONSE = 'Model beklenmeyen bir cevap döndürdü.';
 const GENERIC_ERROR = 'Analiz sırasında bir hata oluştu.';
@@ -33,8 +35,9 @@ export function parsePredictResponse(json: unknown): PredictResponse {
 
 /** Sends the image to /api/predict. AbortError is re-thrown untouched so callers can ignore it. */
 export async function predict(file: File, signal?: AbortSignal): Promise<PredictResponse> {
+  const upload = await prepareUpload(file);
   const body = new FormData();
-  body.append('file', file, file.name);
+  body.append('file', upload, upload.name);
 
   let res: Response;
   try {
@@ -45,6 +48,7 @@ export async function predict(file: File, signal?: AbortSignal): Promise<Predict
   }
 
   const json: unknown = await res.json().catch(() => null);
+  if (res.status === 413) throw new Error(ERR_SIZE);
   if (!res.ok) {
     const msg = json && typeof json === 'object' && typeof (json as { error?: unknown }).error === 'string'
       ? (json as { error: string }).error

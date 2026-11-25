@@ -1,10 +1,11 @@
 'use client';
 
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { CLASS_KEYS, CLASS_META, type ClassKey } from '@/lib/classes';
 import { formatPercent } from '@/lib/format';
 
 export function ProbabilityBars({ probabilities, winner }: { probabilities: Record<ClassKey, number>; winner: ClassKey }) {
+  const reduce = useReducedMotion();
   const rows = [...CLASS_KEYS].sort((a, b) => probabilities[b] - probabilities[a]);
 
   return (
@@ -22,7 +23,7 @@ export function ProbabilityBars({ probabilities, winner }: { probabilities: Reco
               <motion.div
                 className="h-full rounded-full"
                 style={{ backgroundColor: meta.colorVar, opacity: k === winner ? 1 : 0.55 }}
-                initial={{ width: 0 }}
+                initial={reduce ? false : { width: 0 }}
                 animate={{ width: `${Math.max(pct, 0.5)}%` }}
                 transition={{ duration: 0.8, delay: 0.25 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
               />

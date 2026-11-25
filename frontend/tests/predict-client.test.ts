@@ -72,3 +72,8 @@ test('predict lets AbortError through untouched', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => { throw new DOMException('aborted', 'AbortError'); }));
   await expect(predict(new File(['x'], 'x.png', { type: 'image/png' }))).rejects.toMatchObject({ name: 'AbortError' });
 });
+
+test('predict maps a platform 413 with a non-JSON body to the size message', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('Request Entity Too Large FUNCTION_PAYLOAD_TOO_LARGE', { status: 413 })));
+  await expect(predict(new File(['x'], 'x.png', { type: 'image/png' }))).rejects.toThrow("Dosya 10 MB'tan büyük olamaz.");
+});

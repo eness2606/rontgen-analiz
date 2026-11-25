@@ -1,13 +1,14 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Lightbox } from './Lightbox';
 
 export function HeatmapViewer({ imageUrl, heatmap }: { imageUrl: string; heatmap: string | null }) {
   const [visible, setVisible] = useState(true);
   const [opacity, setOpacity] = useState(60);
   const sliderId = useId();
+  const reduce = useReducedMotion();
 
   const overlay = heatmap ? (
     <motion.img
@@ -15,9 +16,9 @@ export function HeatmapViewer({ imageUrl, heatmap }: { imageUrl: string; heatmap
       alt=""
       aria-hidden
       className="pointer-events-none absolute inset-0 size-full rounded-md object-fill mix-blend-screen"
-      initial={{ opacity: 0 }}
+      initial={reduce ? false : { opacity: 0 }}
       animate={{ opacity: visible ? opacity / 100 : 0 }}
-      transition={{ duration: visible ? 0.9 : 0.25, delay: 0 }}
+      transition={{ duration: reduce ? 0 : visible ? 0.9 : 0.25 }}
     />
   ) : null;
 
