@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/Button';
+import { Reveal } from '@/components/ui/Reveal';
 
 const FACTS = [
   { label: 'Veri seti', value: 'Ekip tarafından eklenecek' },
@@ -9,7 +10,8 @@ const FACTS = [
 export function ModelInfo() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <div className="grid gap-12 rounded-3xl border border-border bg-surface p-8 sm:p-12 lg:grid-cols-2">
+      <Reveal>
+      <div className="grid gap-12 rounded-3xl border border-border bg-surface/80 p-8 backdrop-blur-sm sm:p-12 lg:grid-cols-2">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">Isı haritası ne anlatır?</h2>
           <p className="mt-4 max-w-[60ch] leading-relaxed text-fg/85">
@@ -30,6 +32,7 @@ export function ModelInfo() {
           ))}
         </dl>
       </div>
+      </Reveal>
     </section>
   );
 }

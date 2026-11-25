@@ -20,7 +20,58 @@
 
 html {
   color-scheme: dark;
-  scroll-behavior: smooth;
+}
+
+/* Ambient light fields (see AmbientBackground.tsx) */
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+
+.ambient-orb-a {
+  width: 70vmax;
+  height: 70vmax;
+  left: -20vmax;
+  top: -25vmax;
+  background: radial-gradient(circle, rgb(34 211 238 / 0.16), transparent 62%);
+  animation: orb-drift-a 38s ease-in-out infinite alternate;
+}
+
+.ambient-orb-b {
+  width: 60vmax;
+  height: 60vmax;
+  right: -22vmax;
+  top: 20vh;
+  background: radial-gradient(circle, rgb(20 184 166 / 0.12), transparent 62%);
+  animation: orb-drift-b 46s ease-in-out infinite alternate;
+}
+
+.ambient-orb-c {
+  width: 65vmax;
+  height: 65vmax;
+  left: 15vw;
+  bottom: -35vmax;
+  background: radial-gradient(circle, rgb(37 99 235 / 0.14), transparent 62%);
+  animation: orb-drift-c 32s ease-in-out infinite alternate;
+}
+
+@keyframes orb-drift-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(18vw, 12vh, 0) scale(1.12); }
+  100% { transform: translate3d(6vw, 28vh, 0) scale(0.95); }
+}
+
+@keyframes orb-drift-b {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-22vw, 18vh, 0) scale(0.9); }
+  100% { transform: translate3d(-8vw, -14vh, 0) scale(1.1); }
+}
+
+@keyframes orb-drift-c {
+  0% { transform: translate3d(0, 0, 0) scale(1.05); }
+  50% { transform: translate3d(-14vw, -20vh, 0) scale(0.92); }
+  100% { transform: translate3d(16vw, -8vh, 0) scale(1); }
 }
 
 body {
@@ -79,7 +130,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .xr-hotspot { opacity: 0.7 !important; animation: none !important; }
-  html { scroll-behavior: auto; }
+  .ambient-orb { animation: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

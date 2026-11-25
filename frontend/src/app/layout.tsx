@@ -4,6 +4,8 @@ import './globals.css';
 import { MotionProvider } from '@/components/layout/MotionProvider';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { AmbientBackground } from '@/components/layout/AmbientBackground';
+import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { SITE_NAME, SITE_TAGLINE } from '@/lib/site';
 
 const figtree = Figtree({ variable: '--font-figtree', subsets: ['latin', 'latin-ext'] });
@@ -26,11 +28,14 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           İçeriğe atla
         </a>
         <MotionProvider>
-          <SiteHeader />
-          <main id="icerik" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
+          <SmoothScroll>
+            <AmbientBackground />
+            <SiteHeader />
+            <main id="icerik" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+          </SmoothScroll>
         </MotionProvider>
       </body>
     </html>

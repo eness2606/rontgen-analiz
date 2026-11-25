@@ -4,6 +4,7 @@ import { CLASS_KEYS, CLASS_META } from '@/lib/classes';
 import { DISEASES } from '@/content/diseases';
 import { Disclaimer } from '@/components/layout/Disclaimer';
 import { Button } from '@/components/ui/Button';
+import { Reveal } from '@/components/ui/Reveal';
 
 export const metadata: Metadata = {
   title: 'Hastalıklar',
@@ -42,7 +43,7 @@ export default function DiseasesPage() {
           const info = DISEASES[k];
           return (
             <section key={k} id={meta.anchor} aria-labelledby={`${meta.anchor}-baslik`} className="scroll-mt-36 border-b border-border py-14 last:border-b-0">
-              <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              <Reveal className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                 <div>
                   <span aria-hidden className="block h-1 w-12 rounded-full" style={{ backgroundColor: meta.colorVar }} />
                   <h2 id={`${meta.anchor}-baslik`} className="mt-5 text-3xl font-bold tracking-tight">
@@ -79,7 +80,7 @@ export default function DiseasesPage() {
                     {info.whatToDo}
                   </p>
                 </div>
-              </div>
+              </Reveal>
             </section>
           );
         })}

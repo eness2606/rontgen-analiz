@@ -1,6 +1,7 @@
 'use client';
 
-import { motion } from 'motion/react';
+import { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { Upload } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { XrayScan } from './XrayScan';
@@ -8,18 +9,28 @@ import { XrayScan } from './XrayScan';
 const HEADLINE = 'Göğüs röntgenini saniyeler içinde analiz edin';
 
 export function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+
+  // As the hero scrolls away: the film lags behind and recedes, the text lifts and fades.
+  const filmY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, 140]);
+  const filmScale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [1, 0.9]);
+  const filmOpacity = useTransform(scrollYProgress, [0, 0.9], reduce ? [1, 1] : [1, 0.25]);
+  const textY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -60]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.8], reduce ? [1, 1] : [1, 0]);
+
   const words = HEADLINE.split(' ');
   return (
-    <section className="relative overflow-hidden">
-      <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_70%_40%,black,transparent_70%)]" />
+    <section ref={ref} className="relative">
       <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-24 lg:pb-28">
-        <div>
+        <motion.div style={{ y: textY, opacity: textOpacity }}>
           <h1 className="text-[2.6rem] leading-[1.05] font-bold tracking-tight text-balance sm:text-6xl">
             {words.map((w, i) => (
               <motion.span
                 key={i}
                 className="inline-block"
-                initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
+                initial={reduce ? false : { opacity: 0, y: 18, filter: 'blur(6px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{ duration: 0.55, delay: 0.1 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
               >
@@ -51,14 +62,16 @@ export function Hero() {
               Hastalıkları incele
             </Button>
           </motion.div>
-        </div>
+        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <XrayScan />
+        <motion.div style={{ y: filmY, scale: filmScale, opacity: filmOpacity }}>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <XrayScan />
+          </motion.div>
         </motion.div>
       </div>
     </section>
