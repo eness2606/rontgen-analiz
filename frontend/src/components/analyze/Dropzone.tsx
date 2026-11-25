@@ -4,9 +4,11 @@ import { useId, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ImageUp } from 'lucide-react';
 import { ACCEPTED_TYPES, validateImageFile } from '@/lib/validate-file';
+import { useFocusOnMount } from './useFocusOnMount';
 
-export function Dropzone({ onFile }: { onFile: (file: File) => void }) {
+export function Dropzone({ onFile, autoFocus = false }: { onFile: (file: File) => void; autoFocus?: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const buttonRef = useFocusOnMount<HTMLButtonElement>(autoFocus);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const errorId = useId();
@@ -55,6 +57,7 @@ export function Dropzone({ onFile }: { onFile: (file: File) => void }) {
           <p className="mt-1 text-sm text-muted">ya da bilgisayarınızdan seçin</p>
         </div>
         <button
+          ref={buttonRef}
           type="button"
           onClick={() => inputRef.current?.click()}
           aria-describedby={error ? errorId : undefined}

@@ -4,11 +4,13 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Check, LoaderCircle } from 'lucide-react';
 import { Lightbox } from './Lightbox';
+import { useFocusOnMount } from './useFocusOnMount';
 
 const STEPS = ['Görüntü işleniyor', 'Model çalışıyor', 'Isı haritası oluşturuluyor'];
 
 export function ScanningView({ previewUrl, fileName, onCancel }: { previewUrl: string; fileName: string; onCancel: () => void }) {
   const [step, setStep] = useState(0);
+  const headingRef = useFocusOnMount<HTMLHeadingElement>(true);
 
   useEffect(() => {
     const id = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 700);
@@ -29,7 +31,9 @@ export function ScanningView({ previewUrl, fileName, onCancel }: { previewUrl: s
       />
 
       <div className="flex flex-col justify-center rounded-2xl border border-border bg-surface p-6">
-        <h2 className="text-xl font-semibold">Analiz ediliyor</h2>
+        <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
+          Analiz ediliyor
+        </h2>
         <p className="mt-1 truncate text-sm text-muted">{fileName}</p>
         <ol className="mt-6 space-y-4" aria-live="polite">
           {STEPS.map((label, i) => {

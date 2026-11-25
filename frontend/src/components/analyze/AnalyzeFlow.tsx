@@ -4,22 +4,25 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CircleAlert } from 'lucide-react';
 import { useLenis } from 'lenis/react';
-import { predict } from '@/lib/predict-client';
+import { isRetryable, predict } from '@/lib/predict-client';
 import type { PredictResponse } from '@/lib/types';
 import { Dropzone } from './Dropzone';
 import { ResultView } from './ResultView';
 import { ScanningView } from './ScanningView';
+import { useFocusOnMount } from './useFocusOnMount';
 
 type State =
   | { phase: 'idle' }
   | { phase: 'scanning'; file: File; previewUrl: string }
   | { phase: 'result'; file: File; previewUrl: string; result: PredictResponse }
-  | { phase: 'error'; file: File; previewUrl: string; message: string };
+  | { phase: 'error'; file: File; previewUrl: string; message: string; retryable: boolean };
 
 const MIN_SCAN_MS = 1200;
 
 export function AnalyzeFlow() {
   const [state, setState] = useState<State>({ phase: 'idle' });
+  // Move focus into each new view only after the user has acted, never on first page load.
+  const [interacted, setInteracted] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const urlRef = useRef<string | null>(null);
   const lenis = useLenis();
@@ -33,6 +36,7 @@ export function AnalyzeFlow() {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    setInteracted(true);
     setState({ phase: 'scanning', file, previewUrl });
 
     const started = performance.now();
@@ -44,7 +48,13 @@ export function AnalyzeFlow() {
       setState({ phase: 'result', file, previewUrl, result });
     } catch (e) {
       if (controller.signal.aborted) return;
-      setState({ phase: 'error', file, previewUrl, message: e instanceof Error ? e.message : 'Analiz sırasında bir hata oluştu.' });
+      setState({
+        phase: 'error',
+        file,
+        previewUrl,
+        message: e instanceof Error ? e.message : 'Analiz sırasında bir hata oluştu.',
+        retryable: isRetryable(e),
+      });
     }
   }, []);
 
@@ -58,6 +68,7 @@ export function AnalyzeFlow() {
   const reset = () => {
     abortRef.current?.abort();
     releaseUrl();
+    setInteracted(true);
     setState({ phase: 'idle' });
   };
 
@@ -68,6 +79,17 @@ export function AnalyzeFlow() {
     },
     [],
   );
+
+  // A file dropped just outside the drop zone would otherwise make the browser open it and leave the site.
+  useEffect(() => {
+    const block = (e: DragEvent) => e.preventDefault();
+    window.addEventListener('dragover', block);
+    window.addEventListener('drop', block);
+    return () => {
+      window.removeEventListener('dragover', block);
+      window.removeEventListener('drop', block);
+    };
+  }, []);
 
   // Lenis animates this, and jumps instantly when the user prefers reduced motion.
   useEffect(() => {
@@ -85,45 +107,62 @@ export function AnalyzeFlow() {
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
       >
-        {state.phase === 'idle' && <IdleView onFile={start} />}
+        {state.phase === 'idle' && <IdleView onFile={start} autoFocus={interacted} />}
         {state.phase === 'scanning' && <ScanningView previewUrl={state.previewUrl} fileName={state.file.name} onCancel={reset} />}
         {state.phase === 'result' && <ResultView previewUrl={state.previewUrl} result={state.result} onReset={reset} />}
         {state.phase === 'error' && (
-          <div role="alert" className="mx-auto max-w-xl rounded-2xl border border-red-400/30 bg-red-400/5 p-6 sm:p-8">
-            <div className="flex items-start gap-3">
-              <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-red-300" />
-              <div>
-                <h2 className="font-semibold">Analiz tamamlanamadı</h2>
-                <p className="mt-1 text-sm text-fg/85">{state.message}</p>
-              </div>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => void run(state.file, state.previewUrl)}
-                className="min-h-11 cursor-pointer rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-bg hover:bg-accent-strong"
-              >
-                Tekrar dene
-              </button>
-              <button
-                type="button"
-                onClick={reset}
-                className="min-h-11 cursor-pointer rounded-xl border border-border px-4 py-2 text-sm hover:border-accent/50"
-              >
-                Başka görüntü seç
-              </button>
-            </div>
-          </div>
+          <ErrorView
+            message={state.message}
+            onRetry={state.retryable ? () => void run(state.file, state.previewUrl) : undefined}
+            onReset={reset}
+          />
         )}
       </motion.div>
     </AnimatePresence>
   );
 }
 
-function IdleView({ onFile }: { onFile: (f: File) => void }) {
+function ErrorView({ message, onRetry, onReset }: { message: string; onRetry?: () => void; onReset: () => void }) {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>(true);
+  return (
+    <div role="alert" className="mx-auto max-w-xl rounded-2xl border border-red-400/30 bg-red-400/5 p-6 sm:p-8">
+      <div className="flex items-start gap-3">
+        <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-red-300" />
+        <div>
+          <h2 ref={headingRef} tabIndex={-1} className="font-semibold focus:outline-none">
+            Analiz tamamlanamadı
+          </h2>
+          <p className="mt-1 text-sm text-fg/85">{message}</p>
+        </div>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-3">
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="min-h-11 cursor-pointer rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-bg hover:bg-accent-strong"
+          >
+            Tekrar dene
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onReset}
+          className={`min-h-11 cursor-pointer rounded-xl px-4 py-2 text-sm ${
+            onRetry ? 'border border-border hover:border-accent/50' : 'bg-accent font-semibold text-bg hover:bg-accent-strong'
+          }`}
+        >
+          Başka görüntü seç
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function IdleView({ onFile, autoFocus }: { onFile: (f: File) => void; autoFocus: boolean }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <Dropzone onFile={onFile} />
+      <Dropzone onFile={onFile} autoFocus={autoFocus} />
       <aside className="rounded-2xl border border-border bg-surface p-6">
         <h2 className="font-semibold">Hangi görüntüler uygun?</h2>
         <ul className="mt-4 space-y-3 text-sm text-fg/85">

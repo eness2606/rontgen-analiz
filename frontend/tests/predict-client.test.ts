@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { parsePredictResponse, predict } from '@/lib/predict-client';
+import { isRetryable, parsePredictResponse, predict, PredictError } from '@/lib/predict-client';
 
 const valid = {
   prediction: 'pneumonia',
@@ -76,4 +76,29 @@ test('predict lets AbortError through untouched', async () => {
 test('predict maps a platform 413 with a non-JSON body to the size message', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('Request Entity Too Large FUNCTION_PAYLOAD_TOO_LARGE', { status: 413 })));
   await expect(predict(new File(['x'], 'x.png', { type: 'image/png' }))).rejects.toThrow("Dosya 10 MB'tan büyük olamaz.");
+});
+
+test('raw base64 heatmap without a data: prefix becomes a PNG data URL', () => {
+  expect(parsePredictResponse({ ...valid, heatmap: 'iVBORw0KGgo=' }).heatmap).toBe('data:image/png;base64,iVBORw0KGgo=');
+  expect(parsePredictResponse({ ...valid, heatmap: 'https://x.test/h.png' }).heatmap).toBe('https://x.test/h.png');
+  expect(parsePredictResponse({ ...valid, heatmap: '/heatmaps/1.png' }).heatmap).toBe('/heatmaps/1.png');
+});
+
+test('predict uses FastAPI-style {detail} error messages', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ detail: 'Görüntü okunamadı' }, { status: 400 })));
+  await expect(predict(new File(['x'], 'x.png', { type: 'image/png' }))).rejects.toThrow('Görüntü okunamadı');
+});
+
+test('predict errors carry the HTTP status so the UI can decide whether retrying makes sense', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'Geçersiz görüntü dosyası.' }, { status: 415 })));
+  await expect(predict(new File(['x'], 'x.png', { type: 'image/png' }))).rejects.toMatchObject({ status: 415 });
+  vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+  await expect(predict(new File(['x'], 'x.png', { type: 'image/png' }))).rejects.toMatchObject({ status: undefined });
+});
+
+test('isRetryable: network and 5xx yes, 4xx no', () => {
+  expect(isRetryable(new PredictError('x'))).toBe(true);
+  expect(isRetryable(new PredictError('x', 502))).toBe(true);
+  expect(isRetryable(new PredictError('x', 415))).toBe(false);
+  expect(isRetryable(new PredictError('x', 413))).toBe(false);
 });

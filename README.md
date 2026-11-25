@@ -58,10 +58,10 @@ Başarılı cevap (200):
 
 - Sınıf anahtarları sabittir: `normal`, `pneumonia`, `tuberculosis`, `covid19`.
 - `confidence` ve olasılıklar 0 ile 1 arasında sayılardır; `confidence` = kazanan sınıfın olasılığı.
-- `heatmap` isteğe bağlıdır (`null` olabilir). Doluysa **orijinal görüntüyle aynı en-boy oranında** bir görsel olmalı (ör. Grad-CAM). Site bunu röntgenin üzerine bindirir; şeffaf veya siyah zeminli olması en iyisidir. Bir URL ya da `data:` URL olabilir.
+- `heatmap` isteğe bağlıdır (`null` olabilir). Doluysa **orijinal görüntüyle aynı en-boy oranında** bir görsel olmalı (ör. Grad-CAM). Site bunu röntgenin üzerine bindirir; şeffaf veya siyah zeminli olması en iyisidir. Bir URL, `data:` URL ya da başında `data:` olmayan düz base64 metni olabilir (düz base64 PNG kabul edilir).
 - `model_version` ve `processing_ms` bilgi amaçlıdır; gönderilmezse site çalışmaya devam eder.
-- Hata durumunda 4xx/5xx kodu ve `{ "error": "Türkçe hata mesajı" }` dönün; site mesajı kullanıcıya aynen gösterir.
-- Backend 30 saniyede cevap vermezse veya ulaşılamazsa site "Model sunucusuna ulaşılamadı." der.
+- Hata durumunda 4xx/5xx kodu ve `{ "error": "Türkçe hata mesajı" }` dönün; site mesajı kullanıcıya aynen gösterir. FastAPI'nin `HTTPException` ile ürettiği `{ "detail": "..." }` da çalışır. 4xx hatalarda site "Tekrar dene" göstermez, 5xx ve bağlantı hatalarında gösterir.
+- Backend 60 saniyede cevap vermezse veya ulaşılamazsa site "Model sunucusuna ulaşılamadı." der.
 
 FastAPI ile en basit iskelet:
 
@@ -93,6 +93,8 @@ BACKEND_URL=http://localhost:8000
 ```
 
 İstek sunucu tarafından iletildiği için backend'de CORS ayarı gerekmez.
+
+3,5 MB'tan büyük görseller tarayıcıda uzun kenarı 2048 px olacak şekilde küçültülüp JPEG olarak gönderilir (Vercel'in 4,5 MB istek sınırı yüzünden). Ücretsiz sunucularda (Render, HF Spaces) backend ilk istekte geç uyanabilir; sunumdan önce bir analiz yapıp ısıtın.
 
 ## Yayınlama (Vercel)
 

@@ -1,7 +1,8 @@
 import { mockPredict } from '@/lib/mock-model';
-import { ERR_NOT_IMAGE, ERR_SIZE, sniffImageType, validateImageFile } from '@/lib/validate-file';
+import { ERR_NOT_IMAGE, ERR_SIZE, MAX_BYTES, sniffImageType, validateImageFile } from '@/lib/validate-file';
 
-const BACKEND_TIMEOUT_MS = 30_000;
+// Free hosting tiers (Render, HF Spaces) can take well over 30 s on a cold start.
+const BACKEND_TIMEOUT_MS = 60_000;
 
 function error(status: number, message: string) {
   return Response.json({ error: message }, { status });
@@ -13,6 +14,10 @@ function error(status: number, message: string) {
  * Otherwise a deterministic mock model answers (demo mode).
  */
 export async function POST(req: Request): Promise<Response> {
+  // Reject oversized uploads before buffering them (multipart overhead allowance: 64 KB).
+  const declared = Number(req.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > MAX_BYTES + 64 * 1024) return error(413, ERR_SIZE);
+
   let form: FormData;
   try {
     form = await req.formData();

@@ -17,3 +17,7 @@ test('anchors are unique and URL-safe', () => {
   expect(new Set(anchors).size).toBe(4);
   for (const a of anchors) expect(a).toMatch(/^[a-z0-9-]+$/);
 });
+
+test('pneumonia anchor is spelled like the label (zaturre)', () => {
+  expect(CLASS_META.pneumonia.anchor).toBe('zaturre');
+});

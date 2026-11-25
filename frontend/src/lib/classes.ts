@@ -15,7 +15,7 @@ export interface ClassMeta {
 
 export const CLASS_META: Record<ClassKey, ClassMeta> = {
   normal: { label: 'Normal', latin: 'Bulgu yok', anchor: 'normal', colorVar: 'var(--color-c-normal)' },
-  pneumonia: { label: 'Zatürre', latin: 'Pneumonia', anchor: 'zature', colorVar: 'var(--color-c-pneumonia)' },
+  pneumonia: { label: 'Zatürre', latin: 'Pneumonia', anchor: 'zaturre', colorVar: 'var(--color-c-pneumonia)' },
   tuberculosis: { label: 'Tüberküloz', latin: 'Tuberculosis', anchor: 'tuberkuloz', colorVar: 'var(--color-c-tuberculosis)' },
   covid19: { label: 'COVID-19', latin: 'SARS-CoV-2', anchor: 'covid-19', colorVar: 'var(--color-c-covid19)' },
 };

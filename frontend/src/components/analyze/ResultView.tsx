@@ -10,6 +10,7 @@ import { CountUp } from './CountUp';
 import { DiseaseCard } from './DiseaseCard';
 import { HeatmapViewer } from './HeatmapViewer';
 import { ProbabilityBars } from './ProbabilityBars';
+import { useFocusOnMount } from './useFocusOnMount';
 
 const enter = (delay: number) => ({
   initial: { opacity: 0, y: 16 },
@@ -20,6 +21,14 @@ const enter = (delay: number) => ({
 export function ResultView({ previewUrl, result, onReset }: { previewUrl: string; result: PredictResponse; onReset: () => void }) {
   const meta = CLASS_META[result.prediction];
   const demo = result.model_version.startsWith('mock-');
+  const headingRef = useFocusOnMount<HTMLHeadingElement>(true);
+  // Only show the details the backend actually sent.
+  const metaLine = [
+    result.model_version !== 'bilinmiyor' && `Model ${result.model_version}`,
+    result.processing_ms > 0 && formatSeconds(result.processing_ms),
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <div className="space-y-6">
@@ -37,7 +46,13 @@ export function ResultView({ previewUrl, result, onReset }: { previewUrl: string
               </span>
             )}
           </div>
-          <h2 id="sonuc-baslik" className="mt-2 text-4xl font-bold tracking-tight sm:text-5xl" style={{ color: meta.colorVar }}>
+          <h2
+            id="sonuc-baslik"
+            ref={headingRef}
+            tabIndex={-1}
+            className="mt-2 text-4xl font-bold tracking-tight focus:outline-none sm:text-5xl"
+            style={{ color: meta.colorVar }}
+          >
             {meta.label}
           </h2>
           <p className="mt-1 text-sm text-muted">{meta.latin}</p>
@@ -52,9 +67,7 @@ export function ResultView({ previewUrl, result, onReset }: { previewUrl: string
           </div>
 
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
-            <p className="text-xs text-muted">
-              Model {result.model_version}, {formatSeconds(result.processing_ms)}
-            </p>
+            <p className="text-xs text-muted">{metaLine}</p>
             <button
               type="button"
               onClick={onReset}

@@ -87,3 +87,15 @@ test('502 when backend is unreachable', async () => {
   expect(res.status).toBe(502);
   expect(await res.json()).toEqual({ error: 'Model sunucusuna ulaşılamadı.' });
 });
+
+test('413 from Content-Length before buffering the body', async () => {
+  const req = new Request('http://localhost/api/predict', {
+    method: 'POST',
+    headers: { 'content-length': String(MAX_BYTES + 1024 * 1024) },
+    body: 'x',
+  });
+  const formData = vi.spyOn(req, 'formData');
+  const res = await POST(req);
+  expect(res.status).toBe(413);
+  expect(formData).not.toHaveBeenCalled();
+});

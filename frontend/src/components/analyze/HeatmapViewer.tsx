@@ -43,7 +43,7 @@ export function HeatmapViewer({ imageUrl, heatmap }: { imageUrl: string; heatmap
       </div>
       <div className="flex min-w-48 flex-1 items-center gap-3">
         <label htmlFor={sliderId} className="text-sm text-muted">
-          Saydamlık
+          Yoğunluk
         </label>
         <input
           id={sliderId}
