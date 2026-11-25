@@ -55,7 +55,8 @@ class Predictor:
         if cfg.weights.is_file():
             try:
                 self.model = load_model(cfg.weights, cfg.arch, len(cfg.classes))
-                self._cam = GradCam(self.model, cfg.target_layer)
+                if cfg.heatmap:
+                    self._cam = GradCam(self.model, cfg.target_layer)
                 log.info("%s yüklendi: %s", cfg.id, cfg.weights)
             except Exception as e:  # keep the server up; the model answers in demo mode
                 self.model = None
@@ -82,16 +83,21 @@ class Predictor:
             "prediction": prediction,
             "confidence": probs[prediction],
             "probabilities": probs,
-            "heatmap": heatmap_png(cam, img.size),
+            "heatmap": heatmap_png(cam, img.size) if self.cfg.heatmap and cam is not None else None,
             "model_version": version,
             "model": self.cfg.id,
             "processing_ms": round((time.perf_counter() - started) * 1000),
         }
 
-    def _run(self, img: Image.Image) -> tuple[dict[str, float], np.ndarray]:
-        assert self._cam is not None
-        with self._lock:
-            logits, cam = self._cam(to_tensor(img, self.cfg))
+    def _run(self, img: Image.Image) -> tuple[dict[str, float], np.ndarray | None]:
+        x = to_tensor(img, self.cfg)
+        if self._cam is None:  # heatmaps off: a plain forward pass
+            assert self.model is not None
+            with torch.no_grad():
+                logits, cam = self.model(x), None
+        else:
+            with self._lock:
+                logits, cam = self._cam(x)
         p = torch.softmax(logits[0], dim=0).tolist()
         probs = {cls: round(float(v), 4) for cls, v in zip(self.cfg.classes, p)}
         return _normalise(probs), cam

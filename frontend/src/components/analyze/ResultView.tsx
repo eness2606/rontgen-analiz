@@ -8,7 +8,7 @@ import type { PredictResponse } from '@/lib/types';
 import { Disclaimer } from '@/components/layout/Disclaimer';
 import { CountUp } from './CountUp';
 import { DiseaseCard } from './DiseaseCard';
-import { HeatmapViewer } from './HeatmapViewer';
+import { FilmViewer } from './FilmViewer';
 import { ProbabilityBars } from './ProbabilityBars';
 import { useFocusOnMount } from './useFocusOnMount';
 
@@ -47,7 +47,7 @@ export function ResultView({
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <motion.div {...enter(0)}>
-          <HeatmapViewer imageUrl={previewUrl} heatmap={result.heatmap} />
+          <FilmViewer imageUrl={previewUrl} />
         </motion.div>
 
         <motion.section {...enter(0.1)} aria-labelledby="sonuc-baslik" className="flex flex-col rounded-2xl border border-border bg-surface p-6">

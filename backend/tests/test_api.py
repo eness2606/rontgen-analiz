@@ -96,3 +96,27 @@ def test_oversized_file_is_413(client_demo):
 
 def test_health(client_demo):
     assert client_demo.get("/health").json() == {"status": "ok"}
+
+
+@pytest.fixture
+def client_no_heatmap(tmp_path, weight_files, monkeypatch):
+    import app.inference as inference
+
+    def boom(*a, **kw):
+        raise AssertionError("Grad-CAM must not run when heatmaps are off")
+
+    monkeypatch.setattr(inference.GradCam, "__call__", boom)
+    cfg = write_config(tmp_path, {"resnet50": str(weight_files["resnet50"])}, heatmap=False)
+    with TestClient(create_app(cfg)) as c:
+        yield c
+
+
+def test_heatmap_off_skips_gradcam_and_returns_null(client_no_heatmap):
+    b = post(client_no_heatmap, png_bytes(), model="resnet50").json()
+    assert b["heatmap"] is None
+    assert b["prediction"] in CLASSES
+    assert sum(b["probabilities"].values()) == pytest.approx(1, abs=1e-4)
+
+
+def test_heatmap_off_in_demo_mode_too(client_no_heatmap):
+    assert post(client_no_heatmap, png_bytes(), model="densenet121").json()["heatmap"] is None

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { CLASS_KEYS } from '@/lib/classes';
-import { buildMockHeatmap, hashBytes, mockPredict } from '@/lib/mock-model';
+import { hashBytes, mockPredict } from '@/lib/mock-model';
 
 const png = (seed: number) => new Uint8Array([0x89, 0x50, 0x4e, 0x47, seed & 0xff, (seed >> 8) & 0xff, 2, 3]);
 
@@ -24,7 +24,7 @@ test('probabilities sum to 1 and winner is within 0.70–0.97', () => {
     for (const k of CLASS_KEYS) if (k !== r.prediction) expect(r.probabilities[k]).toBeLessThan(r.confidence);
     expect(r.model_version).toBe('mock-resnet50');
     expect(r.model).toBe('resnet50');
-    expect(r.heatmap).toMatch(/^data:image\/svg\+xml;base64,/);
+    expect(r.heatmap).toBeNull();
   }
 });
 
@@ -33,12 +33,6 @@ test('all four classes are reachable', () => {
   expect(seen.size).toBe(4);
 });
 
-test('heatmap is a transparent 512x512 SVG with hotspots', () => {
-  const svg = Buffer.from(buildMockHeatmap(42).split(',')[1], 'base64').toString('utf8');
-  expect(svg).toContain('viewBox="0 0 512 512"');
-  expect(svg).toContain('radialGradient');
-  expect(svg).not.toMatch(/<rect[^>]*fill="(#000|black)"/);
-});
 
 test('each model gives its own deterministic answer for the same image', () => {
   const a = mockPredict(png(7), 'resnet50');

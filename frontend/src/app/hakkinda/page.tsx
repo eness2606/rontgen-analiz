@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 };
 
 const PIPELINE = [
-  { icon: Globe, title: 'Web sitesi', text: 'Görüntüyü alır, sonucu ve ısı haritasını gösterir.', tech: 'Next.js, TypeScript' },
-  { icon: Server, title: 'API', text: 'Görüntüyü seçilen modele verir, sonucu ve ısı haritasını siteye döner.', tech: 'Python, FastAPI' },
-  { icon: Brain, title: 'Model', text: 'Röntgeni dört sınıfa ayırır; Grad-CAM ile ısı haritası üretir.', tech: 'PyTorch: ResNet50 ve DenseNet121' },
+  { icon: Globe, title: 'Web sitesi', text: 'Görüntüyü alır, modeli seçtirir ve sonucu gösterir.', tech: 'Next.js, TypeScript' },
+  { icon: Server, title: 'API', text: 'Görüntüyü seçilen modele verir, sonucu siteye döner.', tech: 'Python, FastAPI' },
+  { icon: Brain, title: 'Model', text: 'Röntgeni dört sınıfa ayırır ve her sınıfın olasılığını hesaplar.', tech: 'PyTorch: ResNet50 ve DenseNet121' },
 ];
 
 export default function AboutPage() {
@@ -26,8 +26,8 @@ export default function AboutPage() {
         <h2 className="font-display text-4xl">Proje</h2>
         <p className="mt-4 leading-relaxed text-fg/85">
           {SITE_NAME}, göğüs röntgenlerini yapay zekâ ile sınıflandıran bir ders projesidir. Amaç, derin öğrenme
-          modellerinin tıbbi görüntülerde nasıl kullanılabileceğini göstermek ve modelin kararını ısı haritasıyla
-          açıklanabilir kılmaktır. Site bir tanı aracı değildir.
+          modellerinin tıbbi görüntülerde nasıl kullanılabileceğini göstermek ve iki farklı mimarinin (ResNet50,
+          DenseNet121) aynı röntgeni nasıl yorumladığını karşılaştırmaktır. Site bir tanı aracı değildir.
         </p>
       </section>
 

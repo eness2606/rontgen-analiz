@@ -105,13 +105,6 @@ body {
   box-shadow: 0 18px 40px -24px rgb(34 211 238 / 0.35);
 }
 
-/* Uses the `scale` property only: Tailwind v4 centres the spot with `translate`, which a transform here would double. */
-@keyframes heat-pulse {
-  0%, 100% { opacity: 0.85; scale: 1; }
-  50% { opacity: 1; scale: 1.08; }
-}
-.heat-pulse { animation: heat-pulse 2.8s ease-in-out infinite; }
-
 ::selection {
   background: color-mix(in oklab, var(--color-accent) 35%, transparent);
 }
@@ -148,7 +141,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ambient-orb, .heat-pulse { animation: none !important; }
+  .ambient-orb { animation: none !important; }
   .lift:hover { transform: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

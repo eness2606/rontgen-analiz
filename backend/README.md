@@ -1,6 +1,6 @@
 # RöntgenAI — Backend
 
-FastAPI + PyTorch. İki model sunar: **ResNet50** ve **DenseNet121**. Site hangi modelin yorumlayacağını her istekte seçer. Isı haritası, seçilen modelin son evrişim katmanından **Grad-CAM** ile üretilir.
+FastAPI + PyTorch. İki model sunar: **ResNet50** ve **DenseNet121**. Site hangi modelin yorumlayacağını her istekte seçer. İstenirse seçilen modelin son evrişim katmanından **Grad-CAM** ısı haritası da üretilir; site şu an ısı haritası göstermediği için `models.json`'da kapalıdır (`"heatmap": false`, cevapta `heatmap: null`).
 
 Model dosyası yoksa o model **demo modunda** cevap verir (aynı görüntüye hep aynı sahte sonuç, `model_version: "mock-<model>"`). Sunucu çökmez; site "demo" etiketi gösterir.
 
@@ -73,7 +73,8 @@ Ekibin `model_paketi.zip` dosyasındaki modeller (`state_dict`, güvenli `weight
   "std": [0.229, 0.224, 0.225],
   "target_layer": "layer4",
   "grayscale": true,
-  "pre_resize": 256
+  "pre_resize": 256,
+  "heatmap": false
 }
 ```
 
@@ -83,6 +84,7 @@ Ekibin `model_paketi.zip` dosyasındaki modeller (`state_dict`, güvenli `weight
 - `target_layer`: Grad-CAM katmanı. Varsayılanlar (`layer4`, `features`) torchvision modelleri için doğrudur.
 - `grayscale`: eğitimde `transforms.Grayscale(3)` kullanıldıysa `true` (ekibin modelleri için öyle).
 - `pre_resize`: her yüklenen görüntü önce bu boyuta (256×256, veri setinin görüntü boyutu) getirilir, sonra `input_size`'a. Telefon fotoğrafı ya da büyük tarama da modele eğitim verisiyle aynı biçimde ulaşır. Kapatmak için `null` yazın.
+- `heatmap`: `true` yapılırsa Grad-CAM ısı haritası üretilir (`target_layer` katmanından). Kapalıyken analiz yaklaşık iki kat hızlıdır.
 - `version`: sonuç ekranında görünen sürüm adı (ör. `resnet50-epoch20`).
 
 Ön işleme (`tests/test_preprocess.py` bunu doğrular): `Grayscale(3)` → `Resize((256, 256))` → **kırpmadan** `Resize((224, 224))` → `ToTensor` → `Normalize`. 256×256'lık veri seti görüntülerinde ilk adım hiçbir şey değiştirmez, yani sonuçlar eğitimdeki test dönüşümüyle aynıdır. Kırpma olmadığı için ısı haritası yüklenen görüntünün tamamıyla hizalanır. Yeni bir model `Resize(256) + CenterCrop(224)` ile eğitilirse `app/inference.py` → `to_tensor` fonksiyonunu ona göre değiştirin.

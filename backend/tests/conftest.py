@@ -21,7 +21,7 @@ def png_bytes(w: int = 300, h: int = 360, mode: str = "L") -> bytes:
     return buf.getvalue()
 
 
-def write_config(tmp: Path, weights: dict[str, str | None]) -> Path:
+def write_config(tmp: Path, weights: dict[str, str | None], heatmap: bool = True) -> Path:
     """A models.json pointing at the given weight files (None = file missing → demo mode)."""
     models = {}
     for name, label, layer in [("resnet50", "ResNet50", "layer4"), ("densenet121", "DenseNet121", "features")]:
@@ -35,6 +35,7 @@ def write_config(tmp: Path, weights: dict[str, str | None]) -> Path:
             "mean": [0.485, 0.456, 0.406],
             "std": [0.229, 0.224, 0.225],
             "target_layer": layer,
+            "heatmap": heatmap,
         }
     path = tmp / "models.json"
     path.write_text(json.dumps({"default": "resnet50", "models": models}), encoding="utf-8")

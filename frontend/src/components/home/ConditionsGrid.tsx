@@ -8,7 +8,6 @@ import { CLASS_KEYS, CLASS_META, type ClassKey } from '@/lib/classes';
 import { DISEASES } from '@/content/diseases';
 import { XRAY_BY_CLASS } from '@/content/xrays';
 import { RevealHeading } from '@/components/ui/RevealHeading';
-import { HeatSpots } from '@/components/xray/HeatSpots';
 
 export function ConditionsGrid() {
   const [selected, setSelected] = useState<ClassKey>('pneumonia');
@@ -20,7 +19,7 @@ export function ConditionsGrid() {
       <div className="max-w-2xl">
         <RevealHeading className="text-4xl leading-tight sm:text-5xl">Model dört durumu ayırt eder</RevealHeading>
         <p className="mt-4 text-lg leading-relaxed text-muted">
-          Bir durumun üzerine gelin: o duruma ait gerçek bir röntgeni ve tipik bulgunun yerini görün.
+          Bir durumun üzerine gelin: o duruma ait gerçek bir göğüs röntgenini görün.
         </p>
       </div>
 
@@ -88,7 +87,6 @@ export function ConditionsGrid() {
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- static sample */}
                     <img src={xray.src} alt={`${meta.label} örneği: göğüs röntgeni`} className="block size-full" />
-                    {selected !== 'normal' && <HeatSpots spots={xray.hotspots} pulse />}
                   </div>
                 </motion.div>
               </AnimatePresence>

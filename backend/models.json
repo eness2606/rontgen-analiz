@@ -1,5 +1,5 @@
 {
-  "_help": "Her model icin ayarlar. 'classes' modelin cikis sirasidir (ekibin tahmin.py dosyasindaki SINIFLAR: COVID-19, Normal, Pneumonia, Tuberculosis). On isleme: Grayscale(3) -> Resize((256,256)) (veri setinin goruntu boyutu, pre_resize) -> Resize((224,224)) -> ToTensor -> Normalize(ImageNet). Ayrintilar: backend/README.md.",
+  "_help": "Her model icin ayarlar. 'classes' modelin cikis sirasidir (ekibin tahmin.py dosyasindaki SINIFLAR: COVID-19, Normal, Pneumonia, Tuberculosis). On isleme: Grayscale(3) -> Resize((256,256)) (veri setinin goruntu boyutu, pre_resize) -> Resize((224,224)) -> ToTensor -> Normalize(ImageNet). Ayrintilar: backend/README.md. 'heatmap': true yapilirsa Grad-CAM isi haritasi tekrar uretilir (site su an gostermiyor).",
   "default": "resnet50",
   "models": {
     "resnet50": {
@@ -26,7 +26,8 @@
       ],
       "target_layer": "layer4",
       "grayscale": true,
-      "pre_resize": 256
+      "pre_resize": 256,
+      "heatmap": false
     },
     "densenet121": {
       "label": "DenseNet121",
@@ -52,7 +53,8 @@
       ],
       "target_layer": "features",
       "grayscale": true,
-      "pre_resize": 256
+      "pre_resize": 256,
+      "heatmap": false
     }
   }
 }

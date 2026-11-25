@@ -1,6 +1,6 @@
 # RöntgenAI — Göğüs Röntgeni Analiz Sitesi
 
-Ders projesi. Kullanıcı bir göğüs röntgeni yükler; model **Normal, Zatürre, Tüberküloz, COVID-19** sınıflarından birini, tüm sınıfların olasılıklarını ve bir ısı haritasını döner. Site sonucu açıklamalı gösterir.
+Ders projesi. Kullanıcı bir göğüs röntgeni yükler ve modeli seçer (**ResNet50** ya da **DenseNet121**); model **Normal, Zatürre, Tüberküloz, COVID-19** sınıflarından birini ve tüm sınıfların olasılıklarını döner. Site sonucu açıklamalı gösterir.
 
 > Bu bir ders projesidir, tıbbi tanı amacı taşımaz.
 
@@ -9,7 +9,7 @@ Ders projesi. Kullanıcı bir göğüs röntgeni yükler; model **Normal, Zatür
 | Klasör | İçerik | Sorumlu |
 |---|---|---|
 | `frontend/` | Next.js sitesi | Site ekibi |
-| `backend/` | FastAPI + PyTorch: ResNet50 ve DenseNet121, Grad-CAM ısı haritası ([backend/README.md](backend/README.md)) | Model ekibi |
+| `backend/` | FastAPI + PyTorch: ResNet50 ve DenseNet121 ([backend/README.md](backend/README.md)) | Model ekibi |
 | `docs/superpowers/` | Tasarım belgesi ve uygulama planı | — |
 
 ## Siteyi çalıştırma
@@ -61,7 +61,7 @@ Başarılı cevap (200):
     "tuberculosis": 0.02,
     "covid19": 0.03
   },
-  "heatmap": "data:image/png;base64,....",
+  "heatmap": null,
   "model_version": "resnet50-v1",
   "model": "resnet50",
   "processing_ms": 840
@@ -70,7 +70,7 @@ Başarılı cevap (200):
 
 - Sınıf anahtarları sabittir: `normal`, `pneumonia`, `tuberculosis`, `covid19`.
 - `confidence` ve olasılıklar 0 ile 1 arasında sayılardır; `confidence` = kazanan sınıfın olasılığı.
-- `heatmap` isteğe bağlıdır (`null` olabilir). Doluysa **orijinal görüntüyle aynı en-boy oranında** bir görsel olmalı (ör. Grad-CAM). Site bunu röntgenin üzerine bindirir; şeffaf veya siyah zeminli olması en iyisidir. Bir URL, `data:` URL ya da başında `data:` olmayan düz base64 metni olabilir (düz base64 PNG kabul edilir).
+- `heatmap` isteğe bağlıdır; backend şu an `null` döner ve site ısı haritası göstermez. Alan ileride Grad-CAM açılabilsin diye sözleşmede duruyor (`backend/models.json` → `"heatmap": true`).
 - `model_version`, `model` ve `processing_ms` bilgi amaçlıdır; gönderilmezse site çalışmaya devam eder.
 - **`GET /models`** hangi modellerin sunulduğunu bildirir: `{ "default": "resnet50", "models": [{ "id": "resnet50", "label": "ResNet50", "ready": true }, ...] }`. Site model seçiciyi bundan kurar; `ready: false` olan model "demo" etiketiyle görünür.
 - Hata durumunda 4xx/5xx kodu ve `{ "error": "Türkçe hata mesajı" }` dönün; site mesajı kullanıcıya aynen gösterir. FastAPI'nin `HTTPException` ile ürettiği `{ "detail": "..." }` da çalışır. 4xx hatalarda site "Tekrar dene" göstermez, 5xx ve bağlantı hatalarında gösterir.
@@ -98,5 +98,5 @@ BACKEND_URL=http://localhost:8000
 ## Doldurulacak yer tutucular
 
 - `frontend/src/lib/site.ts` — site adı, ders adı, ekip üyeleri
-- `frontend/src/components/home/ModelInfo.tsx` — veri seti, model mimarisi, test doğruluğu
+- `frontend/src/components/home/ModelInfo.tsx` — veri seti ve test doğruluğu
 - `frontend/src/content/diseases.ts` — hastalık metinleri (ekipçe gözden geçirilmeli)

@@ -224,8 +224,8 @@ function IdleView({ onFile, autoFocus }: { onFile: (f: File) => void; autoFocus:
         </ul>
         <h2 className="mt-8 font-semibold">Sonra ne olur?</h2>
         <p className="mt-3 text-sm leading-relaxed text-fg/85">
-          Model görüntüyü Normal, Zatürre, Tüberküloz ve COVID-19 için puanlar. Her durumun olasılığını ve modelin
-          karar verirken baktığı bölgeleri gösteren ısı haritasını görürsünüz.
+          Seçtiğiniz model görüntüyü Normal, Zatürre, Tüberküloz ve COVID-19 için puanlar. Her durumun olasılığını
+          görürsünüz; isterseniz aynı görüntüyü diğer modelle de yorumlatabilirsiniz.
         </p>
         <p className="mt-4 text-xs text-muted">Görüntünüz yalnızca analiz için kullanılır ve saklanmaz.</p>
       </aside>

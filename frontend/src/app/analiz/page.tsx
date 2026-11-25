@@ -3,7 +3,7 @@ import { AnalyzeFlow } from '@/components/analyze/AnalyzeFlow';
 
 export const metadata: Metadata = {
   title: 'Röntgen analizi',
-  description: 'Göğüs röntgeninizi yükleyin; model dört durum için olasılık ve ısı haritası üretsin.',
+  description: 'Göğüs röntgeninizi yükleyin; ResNet50 ya da DenseNet121 dört durum için olasılık hesaplasın.',
 };
 
 export default function AnalyzePage() {
@@ -12,8 +12,7 @@ export default function AnalyzePage() {
       <header className="mb-8 max-w-2xl">
         <h1 className="font-display text-5xl leading-tight sm:text-6xl">Röntgen analizi</h1>
         <p className="mt-3 leading-relaxed text-muted">
-          Göğüs röntgenini yükleyin. Model dört durum için olasılık hesaplar ve karar verirken baktığı bölgeleri ısı
-          haritasında gösterir.
+          Göğüs röntgenini yükleyin ve yorumlayacak modeli seçin. Model dört durumun her biri için olasılık hesaplar.
         </p>
       </header>
       <AnalyzeFlow />

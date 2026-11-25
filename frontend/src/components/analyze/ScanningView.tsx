@@ -21,7 +21,7 @@ export function ScanningView({
   modelLabel: string;
   onCancel: () => void;
 }) {
-  const STEPS = ['Görüntü işleniyor', `${modelLabel} çalışıyor`, 'Isı haritası oluşturuluyor'];
+  const STEPS = ['Görüntü işleniyor', `${modelLabel} çalışıyor`, 'Sonuç hazırlanıyor'];
   const [step, setStep] = useState(0);
   const headingRef = useFocusOnMount<HTMLHeadingElement>(true);
 

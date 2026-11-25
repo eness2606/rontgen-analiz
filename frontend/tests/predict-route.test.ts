@@ -51,7 +51,7 @@ test('200 mock response matches the contract', async () => {
   expect(res.status).toBe(200);
   const body = await res.json();
   expect(CLASS_KEYS).toContain(body.prediction);
-  expect(typeof body.heatmap).toBe('string');
+  expect(body.heatmap).toBeNull();
   expect(body.model_version).toBe('mock-resnet50');
   expect(body.model).toBe('resnet50');
   expect(typeof body.processing_ms).toBe('number');

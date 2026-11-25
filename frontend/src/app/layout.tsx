@@ -14,7 +14,7 @@ const serif = Instrument_Serif({ variable: '--font-serif', weight: '400', style:
 export const metadata: Metadata = {
   title: { default: `${SITE_NAME} — ${SITE_TAGLINE}`, template: `%s · ${SITE_NAME}` },
   description:
-    'Göğüs röntgeni yükleyin; model Normal, Zatürre, Tüberküloz ve COVID-19 için olasılık ve ısı haritası üretsin. Ders projesi.',
+    'Göğüs röntgeni yükleyin; ResNet50 ya da DenseNet121 Normal, Zatürre, Tüberküloz ve COVID-19 için olasılık hesaplasın. Ders projesi.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

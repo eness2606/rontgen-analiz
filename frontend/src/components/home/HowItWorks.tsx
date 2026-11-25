@@ -7,12 +7,11 @@ import { RevealHeading } from '@/components/ui/RevealHeading';
 import { XRAY_BY_CLASS } from '@/content/xrays';
 import { CLASS_KEYS, CLASS_META } from '@/lib/classes';
 import { formatPercent } from '@/lib/format';
-import { HeatSpots } from '@/components/xray/HeatSpots';
 
 const STEPS = [
   { title: 'Röntgeni yükleyin', text: 'Önden çekilmiş bir göğüs röntgenini sürükleyip bırakın. PNG, JPG ya da WEBP, en fazla 10 MB.' },
   { title: 'Model inceler', text: 'Derin öğrenme modeli görüntüyü katman katman tarar ve dört durumun her biri için bir puan üretir.' },
-  { title: 'Sonucu okuyun', text: 'Tahmini, dört olasılığı ve modelin en çok baktığı bölgeleri gösteren ısı haritasını birlikte görün.' },
+  { title: 'Sonucu okuyun', text: 'Modelin tahminini ve dört durumun her birinin olasılığını görün; isterseniz aynı röntgeni diğer modelle de yorumlatın.' },
 ];
 
 const SAMPLE = XRAY_BY_CLASS.pneumonia;
@@ -108,13 +107,6 @@ function StageVisual({ step }: { step: number }) {
             </>
           )}
 
-          <AnimatePresence>
-            {step === 2 && (
-              <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9 }}>
-                <HeatSpots spots={SAMPLE.hotspots} pulse />
-              </motion.div>
-            )}
-          </AnimatePresence>
         </motion.div>
 
         {/* dashed tray outline on step 1 */}

@@ -6,7 +6,6 @@ import { Pause, Play } from 'lucide-react';
 import { SAMPLE_XRAYS, type SampleXray } from '@/content/xrays';
 import { CLASS_META } from '@/lib/classes';
 import { formatPercent } from '@/lib/format';
-import { HeatSpots } from '@/components/xray/HeatSpots';
 import { Loupe } from '@/components/xray/Loupe';
 import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 
@@ -14,7 +13,7 @@ const SCAN_S = 2.4;
 const HOLD_MS = 2600;
 
 /**
- * The hero's live demo: a real radiograph is scanned top to bottom, the heatmap
+ * The hero's live demo: a real radiograph is scanned top to bottom, a reading glow
  * develops behind the scan line, the result tag lands, then the next film.
  * Hovering the film shows a radiologist's loupe (components/xray/Loupe).
  */
@@ -112,7 +111,7 @@ export function XrayDemo() {
   );
 }
 
-/** The radiograph sized to the frame, with the heatmap and scan line on the image itself. */
+/** The radiograph sized to the frame, with the scan line on the image itself. */
 function Film({ sample, scanning }: { sample: SampleXray; scanning: boolean }) {
   const portrait = sample.height / sample.width >= 5 / 4;
   return (
@@ -125,15 +124,14 @@ function Film({ sample, scanning }: { sample: SampleXray; scanning: boolean }) {
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- small static file, sized by its frame */}
       <img src={sample.src} alt="" className="block size-full" draggable={false} />
+      {/* the part already read brightens slightly behind the scan line */}
       <motion.div
         key={String(scanning)}
-        className="absolute inset-0"
+        className="absolute inset-0 bg-accent/10 mix-blend-screen"
         initial={scanning ? { clipPath: 'inset(0 0 100% 0)' } : false}
-        animate={{ clipPath: 'inset(0 0 0% 0)' }}
-        transition={{ duration: scanning ? SCAN_S : 0, ease: 'linear' }}
-      >
-        <HeatSpots spots={sample.hotspots} pulse={!scanning} />
-      </motion.div>
+        animate={{ clipPath: 'inset(0 0 0% 0)', opacity: scanning ? 1 : 0 }}
+        transition={{ clipPath: { duration: scanning ? SCAN_S : 0, ease: 'linear' }, opacity: { duration: 0.6 } }}
+      />
       {scanning && (
         <motion.div
           aria-hidden

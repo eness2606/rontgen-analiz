@@ -34,8 +34,8 @@ export function Hero() {
           </RevealHeading>
 
           <motion.p className="mt-7 max-w-xl text-lg leading-relaxed text-muted" {...fade(0.55)}>
-            Görüntüyü yükleyin. Model dört durum için olasılık hesaplar ve karar verirken baktığı bölgeleri ısı
-            haritasında gösterir.
+            Görüntüyü yükleyin, ResNet50 ya da DenseNet121 modelini seçin. Model dört durumun her biri için olasılık
+            hesaplar.
           </motion.p>
 
           <motion.ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="Tanınan durumlar" {...fade(0.7)}>
