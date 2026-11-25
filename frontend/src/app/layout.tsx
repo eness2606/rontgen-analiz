@@ -1,0 +1,38 @@
+import type { Metadata } from 'next';
+import { Figtree, JetBrains_Mono } from 'next/font/google';
+import './globals.css';
+import { MotionProvider } from '@/components/layout/MotionProvider';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { SITE_NAME, SITE_TAGLINE } from '@/lib/site';
+
+const figtree = Figtree({ variable: '--font-figtree', subsets: ['latin', 'latin-ext'] });
+const jetbrains = JetBrains_Mono({ variable: '--font-jetbrains', subsets: ['latin', 'latin-ext'] });
+
+export const metadata: Metadata = {
+  title: { default: `${SITE_NAME} — ${SITE_TAGLINE}`, template: `%s · ${SITE_NAME}` },
+  description:
+    'Göğüs röntgeni yükleyin; model Normal, Zatürre, Tüberküloz ve COVID-19 için olasılık ve ısı haritası üretsin. Ders projesi.',
+};
+
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+  return (
+    <html lang="tr" className={`${figtree.variable} ${jetbrains.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col font-sans">
+        <a
+          href="#icerik"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-bg"
+        >
+          İçeriğe atla
+        </a>
+        <MotionProvider>
+          <SiteHeader />
+          <main id="icerik" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+        </MotionProvider>
+      </body>
+    </html>
+  );
+}
