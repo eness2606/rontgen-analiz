@@ -1,28 +1,56 @@
 {
-  "_help": "Her model icin ayarlar. 'classes' modelin cikis sirasidir: egitimde torchvision ImageFolder kullandiysaniz klasor adlarinin ALFABETIK sirasidir. Yanlis sira = yanlis sonuc! Ayrintilar icin backend/README.md.",
+  "_help": "Her model icin ayarlar. 'classes' modelin cikis sirasidir (ekibin tahmin.py dosyasindaki SINIFLAR: COVID-19, Normal, Pneumonia, Tuberculosis). On isleme egitimdeki test donusumuyle ayni: Grayscale(3) -> Resize((224,224)) -> ToTensor -> Normalize(ImageNet). Ayrintilar: backend/README.md.",
   "default": "resnet50",
   "models": {
     "resnet50": {
       "label": "ResNet50",
       "arch": "resnet50",
-      "weights": "weights/resnet50.pth",
+      "weights": "weights/resnet50.pt",
       "version": "resnet50-v1",
-      "classes": ["covid19", "normal", "pneumonia", "tuberculosis"],
+      "classes": [
+        "covid19",
+        "normal",
+        "pneumonia",
+        "tuberculosis"
+      ],
       "input_size": 224,
-      "mean": [0.485, 0.456, 0.406],
-      "std": [0.229, 0.224, 0.225],
-      "target_layer": "layer4"
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "target_layer": "layer4",
+      "grayscale": true
     },
     "densenet121": {
       "label": "DenseNet121",
       "arch": "densenet121",
-      "weights": "weights/densenet121.pth",
+      "weights": "weights/densenet121.pt",
       "version": "densenet121-v1",
-      "classes": ["covid19", "normal", "pneumonia", "tuberculosis"],
+      "classes": [
+        "covid19",
+        "normal",
+        "pneumonia",
+        "tuberculosis"
+      ],
       "input_size": 224,
-      "mean": [0.485, 0.456, 0.406],
-      "std": [0.229, 0.224, 0.225],
-      "target_layer": "features"
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "target_layer": "features",
+      "grayscale": true
     }
   }
 }

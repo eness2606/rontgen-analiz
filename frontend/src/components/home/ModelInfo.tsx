@@ -4,7 +4,7 @@ import { HeatmapCompare } from './HeatmapCompare';
 
 const FACTS = [
   { label: 'Veri seti', value: 'Ekip tarafından eklenecek' },
-  { label: 'Model mimarisi', value: 'Ekip tarafından eklenecek' },
+  { label: 'Model mimarisi', value: 'ResNet50 ve DenseNet121 (PyTorch)' },
   { label: 'Test doğruluğu', value: 'Ekip tarafından eklenecek' },
 ];
 

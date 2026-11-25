@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections import OrderedDict
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from torch import nn
 from torchvision import models as tvm
 
 SUPPORTED = ("resnet50", "densenet121")
+log = logging.getLogger("rontgenai")
 
 
 def build_arch(arch: str, num_classes: int) -> nn.Module:
@@ -52,8 +54,13 @@ def _output_features(m: nn.Module) -> int | None:
 def load_model(path: str | Path, arch: str, num_classes: int) -> nn.Module:
     """Loads a checkpoint (state_dict, wrapped state_dict or a whole pickled model) in eval mode on CPU."""
     path = Path(path)
-    # A whole pickled model needs weights_only=False. Only load weight files you trust (your team's own).
-    obj = torch.load(path, map_location="cpu", weights_only=False)
+    try:
+        # Safe mode first: plain tensors only, no code runs while unpickling.
+        obj = torch.load(path, map_location="cpu", weights_only=True)
+    except Exception:
+        # A whole pickled model needs full unpickling, which can run code: only for your team's own files.
+        log.warning("%s güvenli modda açılamadı; tüm model olarak yükleniyor (yalnızca güvendiğiniz dosyalar).", path.name)
+        obj = torch.load(path, map_location="cpu", weights_only=False)
 
     if isinstance(obj, nn.Module):
         model = obj

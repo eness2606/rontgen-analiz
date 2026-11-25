@@ -34,9 +34,9 @@ ve siteyi (`npm run dev`) yeniden başlatın. Tarayıcıda API belgeleri: http:/
 
 ## Modelleri eklemek
 
-1. Eğitilmiş dosyaları şuraya koyun:
-   - `backend/weights/resnet50.pth`
-   - `backend/weights/densenet121.pth`
+1. Eğitilmiş dosyaları şuraya koyun (şu an ekibin `model_paketi` dosyaları kurulu):
+   - `backend/weights/resnet50.pt`
+   - `backend/weights/densenet121.pt`
 2. `models.json` içindeki ayarları eğitimde kullandıklarınızla eşleştirin (aşağıda).
 3. Sunucuyu yeniden başlatın. Açılışta her model için `yüklendi` ya da hata satırı görünür. `GET /models` ile `"ready": true` olduğunu kontrol edin.
 
@@ -52,6 +52,17 @@ Kabul edilen dosya biçimleri (hepsi otomatik tanınır):
 
 Modelin son katmanı torchvision'daki gibi olmalı: ResNet50'de `model.fc = nn.Linear(2048, 4)`, DenseNet121'de `model.classifier = nn.Linear(1024, 4)`. Başka bir baş (ör. `nn.Sequential(Dropout, Linear)`) kullandıysanız "tüm model" biçiminde kaydedin ya da `app/loader.py` → `build_arch` içinde aynı başı kurun.
 
+## Kurulu modellerin doğrulaması
+
+Ekibin `model_paketi.zip` dosyasındaki modeller (`state_dict`, güvenli `weights_only` modunda açılıyor) kuruldu. `tahmin.py` ile karşılaştırma, paketteki 12 etiketli test görüntüsünde:
+
+| Model | Doğru | `tahmin.py` ile en büyük olasılık farkı | Ortalama süre (Grad-CAM dahil, CPU) |
+|---|---|---|---|
+| ResNet50 | 12 / 12 | 0,0001 (yuvarlama) | ~0,2 sn |
+| DenseNet121 | 11 / 12 (`covid19_2` → Zatürre) | 0,0001 (yuvarlama) | ~0,2 sn |
+
+**Dikkat — veri seti dışı görüntüler:** Sitedeki Wikimedia röntgenlerinde (başka hastane / cihaz) modeller yüksek güvenle yanılabiliyor; örneğin yetişkin bir *normal* röntgene iki model de %99,8+ "COVID-19" diyor. Paketteki Normal ve Zatürre görüntüleri çocuk röntgeni, COVID-19 ve Tüberküloz görüntüleri yetişkin röntgeni; model bu farkı bir kestirme olarak öğrenmiş olabilir. Raporda "sınırlılıklar" başlığına yazmaya değer. Sitenin "Örnek röntgenle deneyin" görüntüleri bu yüzden paketin kendi test görüntülerinden seçildi.
+
 ## `models.json` — mutlaka kontrol edin
 
 ```json
@@ -60,7 +71,8 @@ Modelin son katmanı torchvision'daki gibi olmalı: ResNet50'de `model.fc = nn.L
   "input_size": 224,
   "mean": [0.485, 0.456, 0.406],
   "std": [0.229, 0.224, 0.225],
-  "target_layer": "layer4"
+  "target_layer": "layer4",
+  "grayscale": true
 }
 ```
 
@@ -68,9 +80,10 @@ Modelin son katmanı torchvision'daki gibi olmalı: ResNet50'de `model.fc = nn.L
 - `input_size`: eğitimde kullandığınız görüntü boyutu.
 - `mean` / `std`: eğitimdeki `transforms.Normalize` değerleri. Normalize kullanmadıysanız `[0,0,0]` ve `[1,1,1]` yazın.
 - `target_layer`: Grad-CAM katmanı. Varsayılanlar (`layer4`, `features`) torchvision modelleri için doğrudur.
+- `grayscale`: eğitimde `transforms.Grayscale(3)` kullanıldıysa `true` (ekibin modelleri için öyle).
 - `version`: sonuç ekranında görünen sürüm adı (ör. `resnet50-epoch20`).
 
-Ön işleme: görüntü RGB'ye çevrilir ve **kırpmadan** `input_size × input_size` boyutuna getirilir; ısı haritası böylece yüklenen görüntünün tamamıyla hizalanır. Eğitimde `Resize(256) + CenterCrop(224)` kullandıysanız sonuçlar biraz farklı olabilir; o durumda `app/inference.py` → `to_tensor` fonksiyonunu eğitimdeki dönüşümle değiştirin.
+Ön işleme, eğitimdeki test dönüşümünün aynısıdır (`tests/test_preprocess.py` bunu doğrular): `Grayscale(3)` → **kırpmadan** `Resize((224, 224))` → `ToTensor` → `Normalize`. Kırpma olmadığı için ısı haritası yüklenen görüntünün tamamıyla hizalanır. Yeni bir model `Resize(256) + CenterCrop(224)` ile eğitilirse `app/inference.py` → `to_tensor` fonksiyonunu ona göre değiştirin.
 
 ## API
 
@@ -117,4 +130,4 @@ Testler gerçek ağırlık beklemez: rastgele ağırlıklı ResNet50 / DenseNet1
 
 ## Güvenlik notu
 
-"Tüm model" biçimindeki `.pth` dosyaları pickle ile açılır ve içlerinde kod çalıştırabilir. Yalnızca ekibinizin ürettiği dosyaları yükleyin.
+Yükleyici dosyaları önce güvenli modda (`weights_only=True`, kod çalıştırmaz) açar. Yalnızca "tüm model" biçimindeki dosyalar tam pickle ile açılır ve içlerinde kod çalıştırabilir; bunları yalnızca ekibinizin ürettiği dosyalar için kullanın.

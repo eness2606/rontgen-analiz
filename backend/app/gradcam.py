@@ -47,7 +47,7 @@ class GradCam:
             logits[0, idx].backward()
         assert self._acts is not None and self._grads is not None
         weights = self._grads.mean(dim=(2, 3), keepdim=True)
-        cam = F.relu((weights * self._acts).sum(dim=1))[0]
+        cam = F.relu((weights * self._acts).sum(dim=1))[0].detach()
         cam = cam - cam.min()
         peak = float(cam.max())
         cam = cam / peak if peak > 0 else torch.zeros_like(cam)

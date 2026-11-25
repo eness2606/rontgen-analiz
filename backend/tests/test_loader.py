@@ -38,3 +38,29 @@ def test_loads_full_pickled_model(weight_files):
 def test_wrong_class_count_gives_clear_error(weight_files):
     with pytest.raises(ValueError, match="sınıf sayısı"):
         load_model(weight_files["resnet50"], "resnet50", 3)
+
+
+def test_state_dicts_load_in_safe_weights_only_mode(weight_files, monkeypatch):
+    calls = []
+    real = torch.load
+
+    def spy(*a, **kw):
+        calls.append(kw.get("weights_only"))
+        return real(*a, **kw)
+
+    monkeypatch.setattr(torch, "load", spy)
+    load_model(weight_files["resnet50"], "resnet50", len(CLASSES))
+    assert calls == [True]
+
+
+def test_whole_pickled_model_falls_back_to_full_unpickling(weight_files, monkeypatch):
+    calls = []
+    real = torch.load
+
+    def spy(*a, **kw):
+        calls.append(kw.get("weights_only"))
+        return real(*a, **kw)
+
+    monkeypatch.setattr(torch, "load", spy)
+    load_model(weight_files["resnet50_full"], "resnet50", len(CLASSES))
+    assert calls == [True, False]

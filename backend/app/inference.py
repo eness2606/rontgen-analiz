@@ -12,6 +12,7 @@ import numpy as np
 import torch
 from PIL import Image
 from torch import nn
+from torchvision import transforms
 
 from .config import CLASS_KEYS, ModelConfig
 from .gradcam import GradCam, heatmap_png
@@ -28,11 +29,17 @@ def open_xray(data: bytes) -> Image.Image:
 
 
 def to_tensor(img: Image.Image, cfg: ModelConfig) -> torch.Tensor:
-    # A plain resize, no centre crop, so the heatmap lines up with the whole uploaded image.
-    resized = img.resize((cfg.input_size, cfg.input_size), Image.BILINEAR)
-    arr = np.asarray(resized, dtype=np.float32) / 255.0
-    arr = (arr - np.array(cfg.mean, dtype=np.float32)) / np.array(cfg.std, dtype=np.float32)
-    return torch.from_numpy(arr.transpose(2, 0, 1)).unsqueeze(0)
+    """The training test transform, step for step: [Grayscale(3)] → Resize((s, s)) → ToTensor → Normalize.
+
+    A plain resize with no centre crop, so the heatmap also lines up with the whole uploaded image.
+    """
+    steps = [transforms.Grayscale(num_output_channels=3)] if cfg.grayscale else []
+    steps += [
+        transforms.Resize((cfg.input_size, cfg.input_size)),
+        transforms.ToTensor(),
+        transforms.Normalize(list(cfg.mean), list(cfg.std)),
+    ]
+    return transforms.Compose(steps)(img).unsqueeze(0)
 
 
 class Predictor:

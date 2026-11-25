@@ -21,6 +21,8 @@ class ModelConfig:
     mean: tuple[float, float, float]
     std: tuple[float, float, float]
     target_layer: str
+    # Convert to greyscale (then 3 channels) before resizing, as transforms.Grayscale(3) does in training.
+    grayscale: bool = True
 
 
 @dataclass(frozen=True)
@@ -50,6 +52,7 @@ def load_config(path: str | Path) -> AppConfig:
             mean=tuple(m.get("mean", (0.485, 0.456, 0.406))),
             std=tuple(m.get("std", (0.229, 0.224, 0.225))),
             target_layer=m["target_layer"],
+            grayscale=bool(m.get("grayscale", True)),
         )
     default = raw.get("default") or next(iter(models))
     if default not in models:

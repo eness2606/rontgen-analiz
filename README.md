@@ -41,7 +41,7 @@ pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.o
 uvicorn app.main:app --port 8000
 ```
 
-Model dosyalarını `backend/weights/resnet50.pth` ve `backend/weights/densenet121.pth` olarak koyun ve `backend/models.json` içindeki sınıf sırasını kontrol edin. Ayrıntılar: [backend/README.md](backend/README.md).
+Model dosyaları `backend/weights/resnet50.pt` ve `backend/weights/densenet121.pt` (git'e eklenmez; ekipten `model_paketi.zip` ile alın). Sınıf sırası ve ön işleme `backend/models.json` içinde. Ayrıntılar: [backend/README.md](backend/README.md).
 
 ## API sözleşmesi
 
