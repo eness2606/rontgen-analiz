@@ -1,0 +1,74 @@
+import { afterEach, expect, test, vi } from 'vitest';
+import { parsePredictResponse, predict } from '@/lib/predict-client';
+
+const valid = {
+  prediction: 'pneumonia',
+  confidence: 0.92,
+  probabilities: { normal: 0.03, pneumonia: 0.92, tuberculosis: 0.02, covid19: 0.03 },
+  heatmap: 'data:image/png;base64,AAAA',
+  model_version: 'v1',
+  processing_ms: 840,
+};
+
+afterEach(() => vi.unstubAllGlobals());
+
+test('parsePredictResponse returns a valid response unchanged', () => {
+  expect(parsePredictResponse(valid)).toEqual(valid);
+});
+
+test('missing or null heatmap becomes null', () => {
+  const { heatmap: _omit, ...noHeatmap } = valid;
+  void _omit;
+  expect(parsePredictResponse(noHeatmap).heatmap).toBeNull();
+  expect(parsePredictResponse({ ...valid, heatmap: null }).heatmap).toBeNull();
+});
+
+test('missing model_version / processing_ms get safe defaults', () => {
+  const { model_version: _a, processing_ms: _b, ...minimal } = valid;
+  void _a;
+  void _b;
+  const r = parsePredictResponse(minimal);
+  expect(r.model_version).toBe('bilinmiyor');
+  expect(r.processing_ms).toBe(0);
+});
+
+test('rejects unknown class or incomplete probabilities', () => {
+  expect(() => parsePredictResponse({ ...valid, prediction: 'flu' })).toThrow('Model beklenmeyen bir cevap döndürdü.');
+  expect(() => parsePredictResponse({ ...valid, probabilities: { normal: 1 } })).toThrow('Model beklenmeyen bir cevap döndürdü.');
+  expect(() => parsePredictResponse({ ...valid, confidence: '0.9' })).toThrow('Model beklenmeyen bir cevap döndürdü.');
+  expect(() => parsePredictResponse(null)).toThrow('Model beklenmeyen bir cevap döndürdü.');
+});
+
+test('predict posts the file and parses the answer', async () => {
+  const fetchMock = vi.fn(async () => Response.json(valid));
+  vi.stubGlobal('fetch', fetchMock);
+  const file = new File([new Uint8Array([1])], 'x.png', { type: 'image/png' });
+
+  const r = await predict(file);
+
+  expect(r.prediction).toBe('pneumonia');
+  const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+  expect(url).toBe('/api/predict');
+  expect(init.method).toBe('POST');
+  expect((init.body as FormData).get('file')).toBeInstanceOf(File);
+});
+
+test('predict throws the server error message', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'Geçersiz görüntü dosyası.' }, { status: 415 })));
+  await expect(predict(new File(['x'], 'x.png', { type: 'image/png' }))).rejects.toThrow('Geçersiz görüntü dosyası.');
+});
+
+test('predict falls back to a generic message when error body is not JSON', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>', { status: 500 })));
+  await expect(predict(new File(['x'], 'x.png', { type: 'image/png' }))).rejects.toThrow('Analiz sırasında bir hata oluştu.');
+});
+
+test('predict turns a network failure into a Turkish message', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+  await expect(predict(new File(['x'], 'x.png', { type: 'image/png' }))).rejects.toThrow('Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edin.');
+});
+
+test('predict lets AbortError through untouched', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => { throw new DOMException('aborted', 'AbortError'); }));
+  await expect(predict(new File(['x'], 'x.png', { type: 'image/png' }))).rejects.toMatchObject({ name: 'AbortError' });
+});
