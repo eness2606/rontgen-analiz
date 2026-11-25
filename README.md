@@ -36,7 +36,7 @@ Backend yokken site **demo modunda** çalışır: sahte bir model, aynı görün
 
 ```bash
 cd backend
-python -m venv .venv && .venv\Scriptsctivate      # macOS/Linux: source .venv/bin/activate
+python -m venv .venv && .venv\Scripts\activate      # macOS/Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
 uvicorn app.main:app --port 8000
 ```
