@@ -1,3 +1,15 @@
+import { ConditionsGrid } from '@/components/home/ConditionsGrid';
+import { Hero } from '@/components/home/Hero';
+import { HowItWorks } from '@/components/home/HowItWorks';
+import { ModelInfo } from '@/components/home/ModelInfo';
+
 export default function Home() {
-  return <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6" />;
+  return (
+    <>
+      <Hero />
+      <HowItWorks />
+      <ConditionsGrid />
+      <ModelInfo />
+    </>
+  );
 }

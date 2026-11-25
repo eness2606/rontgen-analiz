@@ -63,7 +63,22 @@ body {
   pointer-events: none;
 }
 
+/* Hotspot sits at ~48% of the film height: the 4s scan passes it at ~24% and ~76% of the cycle. */
+@keyframes hotspot-pulse {
+  0%, 14% { opacity: 0; }
+  26% { opacity: 1; }
+  62% { opacity: 0.35; }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.xr-hotspot {
+  opacity: 0;
+  animation: hotspot-pulse 4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .xr-hotspot { opacity: 0.7 !important; animation: none !important; }
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
