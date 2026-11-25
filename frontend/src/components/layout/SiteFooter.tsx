@@ -23,7 +23,7 @@ export function SiteFooter() {
         </div>
         <div>
           <p className="text-sm font-medium text-fg/80">Ekip</p>
-          <p className="mt-2 text-sm text-muted">{TEAM_MEMBERS.join(' · ')}</p>
+          <p className="mt-2 text-sm text-muted">{TEAM_MEMBERS.join(', ')}</p>
         </div>
       </div>
       <div className="border-t border-border">
