@@ -50,7 +50,7 @@ export function ResultView({ previewUrl, result, onReset }: { previewUrl: string
             id="sonuc-baslik"
             ref={headingRef}
             tabIndex={-1}
-            className="mt-2 text-4xl font-bold tracking-tight focus:outline-none sm:text-5xl"
+            className="mt-1 font-display text-5xl focus:outline-none sm:text-6xl"
             style={{ color: meta.colorVar }}
           >
             {meta.label}

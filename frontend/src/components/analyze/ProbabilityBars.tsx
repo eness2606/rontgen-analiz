@@ -1,11 +1,12 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { CLASS_KEYS, CLASS_META, type ClassKey } from '@/lib/classes';
 import { formatPercent } from '@/lib/format';
+import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 
 export function ProbabilityBars({ probabilities, winner }: { probabilities: Record<ClassKey, number>; winner: ClassKey }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const rows = [...CLASS_KEYS].sort((a, b) => probabilities[b] - probabilities[a]);
 
   return (

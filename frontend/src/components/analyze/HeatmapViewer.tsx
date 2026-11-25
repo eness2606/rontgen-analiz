@@ -1,14 +1,15 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { Lightbox } from './Lightbox';
+import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 
 export function HeatmapViewer({ imageUrl, heatmap }: { imageUrl: string; heatmap: string | null }) {
   const [visible, setVisible] = useState(true);
   const [opacity, setOpacity] = useState(60);
   const sliderId = useId();
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   const overlay = heatmap ? (
     <motion.img

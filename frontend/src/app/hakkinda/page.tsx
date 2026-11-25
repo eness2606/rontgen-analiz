@@ -18,12 +18,12 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <header className="max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Hakkında</h1>
+        <h1 className="font-display text-5xl leading-tight sm:text-6xl">Hakkında</h1>
         <p className="mt-3 leading-relaxed text-muted">{COURSE_NAME}</p>
       </header>
 
       <section className="mt-12 max-w-[68ch]">
-        <h2 className="text-2xl font-bold tracking-tight">Proje</h2>
+        <h2 className="font-display text-4xl">Proje</h2>
         <p className="mt-4 leading-relaxed text-fg/85">
           {SITE_NAME}, göğüs röntgenlerini yapay zekâ ile sınıflandıran bir ders projesidir. Amaç, derin öğrenme
           modellerinin tıbbi görüntülerde nasıl kullanılabileceğini göstermek ve modelin kararını ısı haritasıyla
@@ -32,7 +32,7 @@ export default function AboutPage() {
       </section>
 
       <section className="mt-16">
-        <h2 className="text-2xl font-bold tracking-tight">Sistem nasıl çalışır?</h2>
+        <h2 className="font-display text-4xl">Sistem nasıl çalışır?</h2>
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {PIPELINE.map(({ icon: Icon, title, text, tech }, i) => (
             <li key={title} className="relative rounded-2xl border border-border bg-surface p-6">
@@ -49,7 +49,7 @@ export default function AboutPage() {
       </section>
 
       <section className="mt-16">
-        <h2 className="text-2xl font-bold tracking-tight">Ekip</h2>
+        <h2 className="font-display text-4xl">Ekip</h2>
         <ul className="mt-6 grid gap-4 sm:grid-cols-3">
           {TEAM_MEMBERS.map((name) => (
             <li key={name} className="flex items-center gap-4 rounded-2xl border border-border p-5">

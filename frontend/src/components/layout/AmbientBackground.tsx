@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 
 const GRID = 48;
 
@@ -10,7 +11,7 @@ const GRID = 48;
  * Light fields are radial gradients (no blur filter) so they stay cheap on phones.
  */
 export function AmbientBackground() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const { scrollY } = useScroll();
   // Loop within one grid cell so the layer never runs out.
   const gridY = useTransform(scrollY, (v) => (reduce ? 0 : -((v * 0.3) % GRID)));

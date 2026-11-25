@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Figtree, JetBrains_Mono } from 'next/font/google';
+import { Geist, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 import { MotionProvider } from '@/components/layout/MotionProvider';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -8,8 +8,8 @@ import { AmbientBackground } from '@/components/layout/AmbientBackground';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { SITE_NAME, SITE_TAGLINE } from '@/lib/site';
 
-const figtree = Figtree({ variable: '--font-figtree', subsets: ['latin', 'latin-ext'] });
-const jetbrains = JetBrains_Mono({ variable: '--font-jetbrains', subsets: ['latin', 'latin-ext'] });
+const geist = Geist({ variable: '--font-geist', subsets: ['latin', 'latin-ext'] });
+const serif = Instrument_Serif({ variable: '--font-serif', weight: '400', style: ['normal', 'italic'], subsets: ['latin', 'latin-ext'] });
 
 export const metadata: Metadata = {
   title: { default: `${SITE_NAME} — ${SITE_TAGLINE}`, template: `%s · ${SITE_NAME}` },
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="tr" className={`${figtree.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html lang="tr" className={`${geist.variable} ${serif.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <a
           href="#icerik"

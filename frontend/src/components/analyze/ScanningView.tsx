@@ -31,7 +31,7 @@ export function ScanningView({ previewUrl, fileName, onCancel }: { previewUrl: s
       />
 
       <div className="flex flex-col justify-center rounded-2xl border border-border bg-surface p-6">
-        <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="font-display text-3xl focus:outline-none">
           Analiz ediliyor
         </h2>
         <p className="mt-1 truncate text-sm text-muted">{fileName}</p>

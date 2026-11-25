@@ -1,59 +1,53 @@
 'use client';
 
 import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { Upload } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { XrayScan } from './XrayScan';
+import { RevealHeading } from '@/components/ui/RevealHeading';
+import { CLASS_KEYS, CLASS_META } from '@/lib/classes';
+import { XrayDemo } from './XrayDemo';
+import { usePrefersReducedMotion } from '@/lib/use-reduced-motion';
 
-const HEADLINE = 'Göğüs röntgenini saniyeler içinde analiz edin';
+const fade = (delay: number) => ({
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  transition: { delay, duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
+});
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
 
-  // As the hero scrolls away: the film lags behind and recedes, the text lifts and fades.
-  const filmY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, 140]);
-  const filmScale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [1, 0.9]);
-  const filmOpacity = useTransform(scrollYProgress, [0, 0.9], reduce ? [1, 1] : [1, 0.25]);
-  const textY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -60]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.8], reduce ? [1, 1] : [1, 0]);
+  // As the hero scrolls away the film lags behind and recedes.
+  const filmY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, 120]);
+  const filmScale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [1, 0.92]);
+  const filmOpacity = useTransform(scrollYProgress, [0, 0.9], reduce ? [1, 1] : [1, 0.3]);
 
-  const words = HEADLINE.split(' ');
   return (
     <section ref={ref} className="relative">
-      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-24 lg:pb-28">
-        <motion.div style={{ y: textY, opacity: textOpacity }}>
-          <h1 className="text-[2.6rem] leading-[1.05] font-bold tracking-tight text-balance sm:text-6xl">
-            {words.map((w, i) => (
-              <motion.span
-                key={i}
-                className="inline-block"
-                initial={reduce ? false : { opacity: 0, y: 18, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.55, delay: 0.1 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {w}
-                {i < words.length - 1 && ' '}
-              </motion.span>
-            ))}
-          </h1>
-          <motion.p
-            className="mt-6 max-w-xl text-lg leading-relaxed text-muted"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.7, duration: 0.6 }}
-          >
-            Görüntüyü yükleyin. Model Normal, Zatürre, Tüberküloz ve <span className="whitespace-nowrap">COVID-19</span> için olasılık hesaplasın, karar verirken
-            baktığı bölgeleri de ısı haritasında göstersin.
+      <div className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-6xl items-center gap-14 px-4 py-14 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:py-20">
+        <div>
+          <RevealHeading as="h1" onLoad delay={0.1} className="text-[2.9rem] leading-[1.02] text-balance sm:text-7xl">
+            Göğüs röntgenini saniyeler içinde okuyun
+          </RevealHeading>
+
+          <motion.p className="mt-7 max-w-xl text-lg leading-relaxed text-muted" {...fade(0.55)}>
+            Görüntüyü yükleyin. Model dört durum için olasılık hesaplar ve karar verirken baktığı bölgeleri ısı
+            haritasında gösterir.
           </motion.p>
-          <motion.div
-            className="mt-9 flex flex-wrap gap-3"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.85, duration: 0.5 }}
-          >
+
+          <motion.ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="Tanınan durumlar" {...fade(0.7)}>
+            {CLASS_KEYS.map((k) => (
+              <li key={k} className="flex items-center gap-2 text-fg/85">
+                <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: CLASS_META[k].colorVar }} />
+                <span className={k === 'covid19' ? 'whitespace-nowrap' : undefined}>{CLASS_META[k].label}</span>
+              </li>
+            ))}
+          </motion.ul>
+
+          <motion.div className="mt-10 flex flex-wrap gap-3" {...fade(0.85)}>
             <Button href="/analiz">
               <Upload aria-hidden className="size-4" />
               Röntgen yükle
@@ -62,15 +56,15 @@ export function Hero() {
               Hastalıkları incele
             </Button>
           </motion.div>
-        </motion.div>
+        </div>
 
         <motion.div style={{ y: filmY, scale: filmScale, opacity: filmOpacity }}>
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 30, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 1, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
-            <XrayScan />
+            <XrayDemo />
           </motion.div>
         </motion.div>
       </div>

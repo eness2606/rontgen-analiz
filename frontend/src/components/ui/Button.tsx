@@ -3,7 +3,7 @@ import Link from 'next/link';
 type Variant = 'primary' | 'ghost';
 
 const base =
-  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-[background-color,box-shadow,transform,border-color] duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50';
 
 const variants: Record<Variant, string> = {
   primary: 'bg-accent text-bg hover:bg-accent-strong hover:shadow-[0_0_28px_-4px_var(--color-accent)]',

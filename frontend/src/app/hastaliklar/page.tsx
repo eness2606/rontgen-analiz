@@ -15,7 +15,7 @@ export default function DiseasesPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <header className="max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Hastalıklar</h1>
+        <h1 className="font-display text-5xl leading-tight sm:text-6xl">Hastalıklar</h1>
         <p className="mt-3 leading-relaxed text-muted">
           Modelin ayırt ettiği dört durum, röntgende nasıl göründükleri ve hangi belirtilerle ortaya çıktıkları.
         </p>
@@ -46,7 +46,7 @@ export default function DiseasesPage() {
               <Reveal className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                 <div>
                   <span aria-hidden className="block h-1 w-12 rounded-full" style={{ backgroundColor: meta.colorVar }} />
-                  <h2 id={`${meta.anchor}-baslik`} className="mt-5 text-3xl font-bold tracking-tight">
+                  <h2 id={`${meta.anchor}-baslik`} className="mt-5 font-display text-5xl">
                     {meta.label}
                   </h2>
                   <p className="mt-1 text-muted">{meta.latin}</p>

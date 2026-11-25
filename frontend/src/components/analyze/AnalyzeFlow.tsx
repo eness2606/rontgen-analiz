@@ -7,6 +7,7 @@ import { useLenis } from 'lenis/react';
 import { isRetryable, predict } from '@/lib/predict-client';
 import type { PredictResponse } from '@/lib/types';
 import { Dropzone } from './Dropzone';
+import { SamplePicker } from './SamplePicker';
 import { ResultView } from './ResultView';
 import { ScanningView } from './ScanningView';
 import { useFocusOnMount } from './useFocusOnMount';
@@ -129,7 +130,7 @@ function ErrorView({ message, onRetry, onReset }: { message: string; onRetry?: (
       <div className="flex items-start gap-3">
         <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-red-300" />
         <div>
-          <h2 ref={headingRef} tabIndex={-1} className="font-semibold focus:outline-none">
+          <h2 ref={headingRef} tabIndex={-1} className="font-display text-2xl focus:outline-none">
             Analiz tamamlanamadı
           </h2>
           <p className="mt-1 text-sm text-fg/85">{message}</p>
@@ -162,7 +163,10 @@ function ErrorView({ message, onRetry, onReset }: { message: string; onRetry?: (
 function IdleView({ onFile, autoFocus }: { onFile: (f: File) => void; autoFocus: boolean }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <Dropzone onFile={onFile} autoFocus={autoFocus} />
+      <div>
+        <Dropzone onFile={onFile} autoFocus={autoFocus} />
+        <SamplePicker onFile={onFile} />
+      </div>
       <aside className="rounded-2xl border border-border bg-surface p-6">
         <h2 className="font-semibold">Hangi görüntüler uygun?</h2>
         <ul className="mt-4 space-y-3 text-sm text-fg/85">

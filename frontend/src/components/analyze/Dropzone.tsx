@@ -43,12 +43,24 @@ export function Dropzone({ onFile, autoFocus = false }: { onFile: (file: File) =
           setDragging(false);
           take(e.dataTransfer.files);
         }}
-        className={`bg-grid flex min-h-80 flex-col items-center justify-center gap-5 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors duration-200 sm:min-h-96 ${
+        className={`bg-grid relative flex min-h-80 flex-col items-center justify-center gap-5 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors duration-200 sm:min-h-96 ${
           dragging
             ? 'border-accent bg-accent/5 shadow-[0_0_40px_-8px_var(--color-accent)]'
             : 'border-border bg-black/40'
         }`}
       >
+        {/* viewfinder corners */}
+        {(['top-4 left-4 border-t-2 border-l-2', 'top-4 right-4 border-t-2 border-r-2', 'bottom-4 left-4 border-b-2 border-l-2', 'bottom-4 right-4 border-b-2 border-r-2'] as const).map(
+          (pos, i) => (
+            <motion.span
+              key={pos}
+              aria-hidden
+              className={`pointer-events-none absolute size-7 rounded-[3px] border-accent/70 ${pos}`}
+              animate={dragging ? { scale: 1.25, opacity: 1 } : { scale: [1, 1.12, 1], opacity: [0.55, 0.9, 0.55] }}
+              transition={dragging ? { duration: 0.2 } : { duration: 3, repeat: Infinity, ease: 'easeInOut', delay: i * 0.15 }}
+            />
+          ),
+        )}
         <span className="grid size-14 place-items-center rounded-2xl bg-accent/10 text-accent ring-1 ring-accent/30">
           <ImageUp aria-hidden className="size-6" />
         </span>
