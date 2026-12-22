@@ -21,7 +21,7 @@ pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.o
 ## Çalıştırma
 
 ```bash
-uvicorn app.main:app --port 8000
+python -m uvicorn app.main:app --port 8000
 ```
 
 Sonra `frontend/.env.local` içine:

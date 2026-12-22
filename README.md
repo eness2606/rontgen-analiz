@@ -38,7 +38,7 @@ Backend yokken site **demo modunda** çalışır: sahte bir model, aynı görün
 cd backend
 python -m venv .venv && .venv\Scripts\activate      # macOS/Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
-uvicorn app.main:app --port 8000
+python -m uvicorn app.main:app --port 8000
 ```
 
 Model dosyaları `backend/weights/resnet50.pt` ve `backend/weights/densenet121.pt` (git'e eklenmez; ekipten `model_paketi.zip` ile alın). Sınıf sırası ve ön işleme `backend/models.json` içinde. Ayrıntılar: [backend/README.md](backend/README.md).
