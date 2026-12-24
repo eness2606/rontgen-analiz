@@ -34,7 +34,7 @@ ve siteyi (`npm run dev`) yeniden başlatın. Tarayıcıda API belgeleri: http:/
 
 ## Modelleri eklemek
 
-1. Eğitilmiş dosyaları şuraya koyun (şu an ekibin `model_paketi` dosyaları kurulu):
+1. Eğitilmiş dosyaları deponun [Releases](https://github.com/eness2606/rontgen-analiz/releases/tag/modeller-v1) bölümünden indirip şuraya koyun (proje klasöründe `gh release download modeller-v1 -R eness2606/rontgen-analiz -D backend/weights` komutu ikisini birden indirir):
    - `backend/weights/resnet50.pt`
    - `backend/weights/densenet121.pt`
 2. `models.json` içindeki ayarları eğitimde kullandıklarınızla eşleştirin (aşağıda).
